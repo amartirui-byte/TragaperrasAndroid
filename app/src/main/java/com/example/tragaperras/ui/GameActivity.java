@@ -1,8 +1,15 @@
 package com.example.tragaperras.ui;
 
+import android.Manifest;
+import android.app.AlertDialog;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
+import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -19,6 +26,8 @@ public final class GameActivity extends BaseActivity implements GamePresenter.Vi
     private Button spinButton, stopButton, leaveButton;
     private TextView balance, message;
     private int stoppedReels;
+    private long spinStartedAt, lastVictoryId;
+    private static final int NOTIFICATION_PERMISSION = 41;
 
     /** Localiza las vistas del XML y conecta los botones a su comportamiento. */
     @Override protected void onCreate(Bundle savedInstanceState) {
@@ -31,15 +40,22 @@ public final class GameActivity extends BaseActivity implements GamePresenter.Vi
         spinButton.setOnClickListener(view -> presenter.spin());
         stopButton.setOnClickListener(view -> presenter.stop());
         leaveButton.setOnClickListener(view -> finish());
+        findViewById(R.id.victory_button).setOnClickListener(view -> startActivity(new Intent(this, VictoryActivity.class)
+                .putExtra(VictoryActivity.EXTRA_SPIN_ID, lastVictoryId)));
+        findViewById(R.id.music_toggle).setOnClickListener(view -> {
+            app().settings().setMusicEnabled(!app().settings().musicEnabled()); app().audio().refresh(); updateMusicButton();
+        });
+        if (savedInstanceState != null) lastVictoryId = savedInstanceState.getLong("last_victory", 0);
     }
 
     /** Recupera el estado guardado al abrir la pantalla o volver desde segundo plano. */
-    @Override protected void onStart() { super.onStart(); presenter.attach(this); }
+    @Override protected void onStart() { super.onStart(); presenter.attach(this); updateMusicButton(); }
 
     /** Cancela animaciones visuales; el resultado ya confirmado permanece en SQLite. */
     @Override protected void onStop() {
         animationClock.removeCallbacksAndMessages(null);
         for (ReelView reel : reels) reel.cancelAnimation();
+        app().audio().finishReels(false);
         presenter.detach(); super.onStop();
     }
 
@@ -47,6 +63,7 @@ public final class GameActivity extends BaseActivity implements GamePresenter.Vi
     @Override public void controls(boolean canSpin, boolean canStop, boolean canLeave) {
         spinButton.setEnabled(canSpin); stopButton.setEnabled(canStop); leaveButton.setEnabled(canLeave);
         enableNavigation(canLeave);
+        findViewById(R.id.victory_button).setEnabled(canLeave);
     }
 
     /** Restaura saldo y última combinación después de una reapertura o rotación. */
@@ -56,12 +73,16 @@ public final class GameActivity extends BaseActivity implements GamePresenter.Vi
         int[] symbols = player.lastSpin == null ? new int[]{0, 3, 4} : player.lastSpin.getSymbols();
         for (int i = 0; i < reels.length; i++) reels[i].setSymbol(symbols[i]);
         message.setText(player.coins < GameRules.SPIN_COST ? R.string.no_coins : R.string.ready_message);
+        lastVictoryId = player.lastSpin != null && player.lastSpin.netChange() > 0 ? player.lastSpin.id : 0;
+        findViewById(R.id.victory_button).setVisibility(lastVictoryId > 0 ? View.VISIBLE : View.GONE);
     }
 
     /** Desplaza los tres rodillos y programa la detención automática si no se pulsa Parar. */
     @Override public void startReels(SpinResult result) {
         balance.setText(getString(R.string.coins_amount, result.balanceAfterCost()));
         message.setText(R.string.spinning_message);
+        findViewById(R.id.victory_button).setVisibility(View.GONE);
+        spinStartedAt = SystemClock.elapsedRealtime(); app().audio().startReels(); app().extras().captureLocation(result.id);
         for (ReelView reel : reels) reel.startSpinning();
         animationClock.postDelayed(() -> presenter.stop(), 2400);
     }
@@ -74,6 +95,7 @@ public final class GameActivity extends BaseActivity implements GamePresenter.Vi
 
     /** Notifica al presentador únicamente cuando los tres rodillos están detenidos. */
     private void oneReelStopped() {
+        app().audio().stopOneReel();
         stoppedReels++;
         if (stoppedReels == reels.length) presenter.animationFinished();
     }
@@ -84,6 +106,40 @@ public final class GameActivity extends BaseActivity implements GamePresenter.Vi
         String net = result.netChange() > 0 ? "+" + result.netChange() : Integer.toString(result.netChange());
         message.setText(getString(R.string.result_message, result.prize, net)
                 + (result.balanceAfter < GameRules.SPIN_COST ? "\n" + getString(R.string.no_coins) : ""));
+        boolean victory = result.netChange() > 0;
+        app().audio().finishReels(victory);
+        app().extras().complete(result.id, Math.max(0, SystemClock.elapsedRealtime() - spinStartedAt));
+        lastVictoryId = victory ? result.id : 0;
+        findViewById(R.id.victory_button).setVisibility(victory ? View.VISIBLE : View.GONE);
+        if (victory) askNotificationPermission();
+    }
+
+    /** Ofrece el permiso al obtener la primera victoria; una denegación no se solicita en cada giro. */
+    private void askNotificationPermission() {
+        if (Build.VERSION.SDK_INT < 33 || app().settings().notificationAsked() || !app().settings().notificationsEnabled()
+                || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return;
+        app().settings().setNotificationAsked();
+        new AlertDialog.Builder(this).setTitle(R.string.victory_title).setMessage(R.string.notifications_permission_explanation)
+                .setNegativeButton(R.string.cancel, null).setPositiveButton(R.string.allow_notifications,
+                        (dialog, which) -> requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, NOTIFICATION_PERMISSION)).show();
+    }
+
+    /** Publica la victoria pendiente únicamente si se concedió el permiso. */
+    @Override public void onRequestPermissionsResult(int request, String[] permissions, int[] grants) {
+        super.onRequestPermissionsResult(request, permissions, grants);
+        if (request == NOTIFICATION_PERMISSION && grants.length > 0 && grants[0] == PackageManager.PERMISSION_GRANTED && lastVictoryId > 0) {
+            app().extras().notifyVictory(lastVictoryId);
+        }
+    }
+
+    /** Mantiene un botón de música accesible directamente en la pantalla de juego. */
+    private void updateMusicButton() {
+        ((Button) findViewById(R.id.music_toggle)).setText(app().settings().musicEnabled() ? R.string.mute_music : R.string.enable_music);
+    }
+
+    /** Conserva la victoria pendiente si Android recrea la pantalla durante una petición de permiso. */
+    @Override protected void onSaveInstanceState(Bundle out) {
+        out.putLong("last_victory", lastVictoryId); super.onSaveInstanceState(out);
     }
 
     /** Evita interrumpir la navegación interna antes de terminar la representación de la jugada. */

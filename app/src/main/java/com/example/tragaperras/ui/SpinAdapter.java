@@ -11,6 +11,7 @@ import com.example.tragaperras.domain.SpinResult;
 import java.text.DateFormat;
 import java.util.Date;
 import java.util.List;
+import com.example.tragaperras.settings.AppLanguages;
 
 /** Reutiliza filas del histórico; solo transforma objetos en texto visible. */
 public final class SpinAdapter extends BaseAdapter {
@@ -35,7 +36,8 @@ public final class SpinAdapter extends BaseAdapter {
 
     /** Formatea fecha, combinación, ganancia y saldo sin recalcular premios. */
     public static String summary(Context context, SpinResult spin) {
-        String date = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(new Date(spin.playedAt));
+        String date = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT,
+                AppLanguages.locale(context)).format(new Date(spin.playedAt));
         String net = spin.netChange() > 0 ? "+" + spin.netChange() : Integer.toString(spin.netChange());
         return context.getString(R.string.history_summary, date, SymbolArt.describe(context, spin.getSymbols()), net, spin.balanceAfter);
     }

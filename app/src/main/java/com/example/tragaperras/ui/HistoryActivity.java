@@ -1,6 +1,7 @@
 package com.example.tragaperras.ui;
 
 import android.os.Bundle;
+import android.content.Intent;
 import android.widget.ListView;
 import com.example.tragaperras.R;
 import com.example.tragaperras.domain.SpinResult;
@@ -19,6 +20,8 @@ public final class HistoryActivity extends BaseActivity implements HistoryPresen
         list = findViewById(R.id.history_list); list.setEmptyView(findViewById(R.id.history_empty));
         findViewById(R.id.history_back).setOnClickListener(view -> finish());
         presenter = new HistoryPresenter(repository(), AndroidSchedulers.mainThread());
+        list.setOnItemClickListener((parent, view, position, id) -> startActivity(new Intent(this, VictoryActivity.class)
+                .putExtra(VictoryActivity.EXTRA_SPIN_ID, id)));
     }
     /** Solicita los datos al entrar en la pantalla. */
     @Override protected void onStart() { super.onStart(); presenter.attach(this); }

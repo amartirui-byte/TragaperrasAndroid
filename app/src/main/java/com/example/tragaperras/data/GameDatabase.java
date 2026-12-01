@@ -7,7 +7,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 /** Define el esquema de SQLite. No contiene cálculos de premios ni lógica visual. */
 final class GameDatabase extends SQLiteOpenHelper {
     /** Prepara el ayudante; la base se abre después, en el hilo de datos. */
-    GameDatabase(Context context) { super(context, "tragaperras.db", null, 1); }
+    GameDatabase(Context context) { super(context, "tragaperras.db", null, 2); }
 
     /** Activa las relaciones entre partidas, jugador y jugadas. */
     @Override public void onConfigure(SQLiteDatabase db) { db.setForeignKeyConstraintsEnabled(true); }
@@ -25,10 +25,22 @@ final class GameDatabase extends SQLiteOpenHelper {
                 + "balance_after INTEGER NOT NULL CHECK(balance_after>=0))");
         db.execSQL("CREATE INDEX spins_session ON spins(session_id, id)");
         db.execSQL("INSERT INTO player(id,coins,session_id) VALUES(1,0,NULL)");
+        addDeviceColumns(db);
     }
 
-    /** Evita borrar datos silenciosamente: una futura versión necesitará una migración. */
+    /** Amplía el producto 1 sin borrar monedas, sesiones ni jugadas anteriores. */
     @Override public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        throw new IllegalStateException("Falta definir la migración de la base de datos");
+        if (oldVersion < 2) addDeviceColumns(db);
+    }
+
+    /** Los datos nuevos son opcionales: una jugada antigua no tiene ubicación ni duración. */
+    private void addDeviceColumns(SQLiteDatabase db) {
+        db.execSQL("ALTER TABLE spins ADD COLUMN duration_ms INTEGER");
+        db.execSQL("ALTER TABLE spins ADD COLUMN latitude REAL");
+        db.execSQL("ALTER TABLE spins ADD COLUMN longitude REAL");
+        db.execSQL("ALTER TABLE spins ADD COLUMN accuracy_m REAL");
+        db.execSQL("ALTER TABLE spins ADD COLUMN location_at INTEGER");
+        db.execSQL("ALTER TABLE spins ADD COLUMN calendar_event_id INTEGER");
+        db.execSQL("ALTER TABLE spins ADD COLUMN notification_sent INTEGER NOT NULL DEFAULT 0");
     }
 }

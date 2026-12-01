@@ -12,10 +12,11 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
 import io.reactivex.rxjava3.core.Scheduler;
 import io.reactivex.rxjava3.core.Single;
+import io.reactivex.rxjava3.core.Completable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
 /** Implementa el contrato de datos con SQLite y ejecuta todas las llamadas mediante RxJava. */
-public final class SqliteGameRepository implements GameRepository {
+public final class SqliteGameRepository implements GameRepository, GameExtrasRepository {
     private final GameDatabase helper;
     private final GameRules rules = new GameRules();
     private final Random random = new Random();
@@ -96,6 +97,72 @@ public final class SqliteGameRepository implements GameRepository {
     @Override public Single<List<SpinResult>> loadHistory() {
         return inBackground(() -> readSpins(helper.getReadableDatabase(),
                 "SELECT * FROM spins ORDER BY id DESC", null));
+    }
+
+    /** Consulta el detalle en el mismo hilo que el resto de operaciones SQLite. */
+    @Override public Single<SpinDetails> loadDetails(long spinId) {
+        return inBackground(() -> readDetails(helper.getReadableDatabase(), spinId));
+    }
+
+    /** COALESCE conserva la primera duración si se recibe una repetición del callback. */
+    @Override public Single<SpinDetails> completeSpin(long spinId, long durationMs) {
+        return inBackground(() -> {
+            if (durationMs < 0) throw new IllegalArgumentException("Duración no válida");
+            SQLiteDatabase db = helper.getWritableDatabase();
+            db.execSQL("UPDATE spins SET duration_ms=COALESCE(duration_ms,?) WHERE id=?",
+                    new Object[]{durationMs, spinId});
+            return readDetails(db, spinId);
+        });
+    }
+
+    /** La ausencia de permiso o de señal deja estas columnas nulas; no inventa coordenadas. */
+    @Override public Completable saveLocation(long spinId, GeoPoint point) {
+        return inBackground(() -> {
+            ContentValues values = new ContentValues();
+            values.put("latitude", point.latitude); values.put("longitude", point.longitude);
+            values.put("accuracy_m", point.accuracyMeters); values.put("location_at", point.measuredAt);
+            updateExtras(spinId, values); return true;
+        }).ignoreElement();
+    }
+
+    /** Guarda la referencia del evento para mostrar que la victoria ya se añadió. */
+    @Override public Completable saveCalendarEvent(long spinId, long eventId) {
+        return inBackground(() -> {
+            ContentValues values = new ContentValues(); values.put("calendar_event_id", eventId);
+            updateExtras(spinId, values); return true;
+        }).ignoreElement();
+    }
+
+    /** Recuerda el envío después de que Android acepte la notificación. */
+    @Override public Completable markNotificationSent(long spinId) {
+        return inBackground(() -> {
+            ContentValues values = new ContentValues(); values.put("notification_sent", 1);
+            updateExtras(spinId, values); return true;
+        }).ignoreElement();
+    }
+
+    /** Actualiza una jugada existente con parámetros SQL, siempre en el hilo de datos. */
+    private void updateExtras(long spinId, ContentValues values) {
+        if (helper.getWritableDatabase().update("spins", values, "id=?",
+                new String[]{Long.toString(spinId)}) != 1) {
+            throw new IllegalArgumentException("La jugada no existe");
+        }
+    }
+
+    /** Traduce columnas opcionales de la versión 2 y conserva los resultados del producto 1. */
+    private SpinDetails readDetails(SQLiteDatabase db, long spinId) {
+        try (Cursor c = db.rawQuery("SELECT * FROM spins WHERE id=?", new String[]{Long.toString(spinId)})) {
+            if (!c.moveToFirst()) throw new IllegalArgumentException("La jugada no existe");
+            int lat = c.getColumnIndexOrThrow("latitude");
+            GeoPoint point = c.isNull(lat) ? null : new GeoPoint(c.getDouble(lat),
+                    c.getDouble(c.getColumnIndexOrThrow("longitude")),
+                    c.getFloat(c.getColumnIndexOrThrow("accuracy_m")),
+                    c.getLong(c.getColumnIndexOrThrow("location_at")));
+            int duration = c.getColumnIndexOrThrow("duration_ms");
+            int event = c.getColumnIndexOrThrow("calendar_event_id");
+            return new SpinDetails(readSpin(c), point, c.isNull(duration) ? -1 : c.getLong(duration),
+                    c.isNull(event) ? 0 : c.getLong(event), c.getInt(c.getColumnIndexOrThrow("notification_sent")) != 0);
+        }
     }
 
     /** Actualiza el único jugador; se llama dentro de la transacción de su operación. */

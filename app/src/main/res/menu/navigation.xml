@@ -4,4 +4,6 @@
     <item android:id="@+id/menu_home" android:title="@string/home_title" android:showAsAction="never" />
     <item android:id="@+id/menu_history" android:title="@string/history_title" android:showAsAction="never" />
     <item android:id="@+id/menu_rules" android:title="@string/rules_title" android:showAsAction="never" />
+    <item android:id="@+id/menu_settings" android:title="@string/settings_title" android:showAsAction="never" />
+    <item android:id="@+id/menu_help" android:title="@string/help_title" android:showAsAction="never" />
 </menu>

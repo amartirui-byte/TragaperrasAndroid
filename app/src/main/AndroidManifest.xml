@@ -1,32 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Producto 1: primera versión de la aplicación Tragaperras.
+    Producto 2: amplía el juego de tres rodillos del producto 1.
+    Se conservan las reglas: 100 monedas iniciales, 10 por giro, 10 de premio
+    por pareja y 100 por trío. Monedas e histórico siguen guardándose en SQLite.
 
-    El jugador empieza una partida con 100 monedas virtuales y puede hacer girar
-    tres rodillos. Cada giro cuesta 10 monedas. Dos símbolos iguales dan un premio
-    de 10 monedas y tres iguales dan 100. Si los tres son distintos, no hay premio.
+    Esta versión añade música seleccionable, sonidos, capturas de las victorias,
+    calendario, notificaciones, ubicación opcional, ayuda local y español/inglés.
+    El servicio de audio usa su propio hilo. SQLite, capturas y calendario se
+    procesan fuera de la interfaz. La ayuda y el juego funcionan sin Internet.
 
-    La aplicación tiene una pantalla de inicio, una pantalla de juego y un histórico.
-    Las monedas y las jugadas se guardan en SQLite dentro del dispositivo. RxJava
-    permite consultar y guardar esos datos sin bloquear la pantalla.
-
-    Este archivo indica a Android cuáles son las pantallas y cómo se inicia la app.
-    Las reglas están en GameRules y la presentación se define en los recursos XML.
-    Esta versión funciona sin conexión y no solicita permisos especiales.
+    Los permisos se solicitan al utilizar cada función. Si se deniegan, se puede
+    seguir jugando. La actualización de SQLite conserva los datos del producto 1.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- SlotApplication prepara el repositorio compartido por las tres pantallas. -->
+    <!-- Ubicación puntual al girar, solo si se activa en Ajustes. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Leer calendarios permite elegir destino; escribir permite añadir la victoria. -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
+    <!-- Desde Android 13 los avisos de victoria necesitan consentimiento. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Solo los Android antiguos necesitan este permiso para escribir en la galería. -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+    <!-- El GPS es opcional: también se puede jugar en dispositivos sin él. -->
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <uses-feature android:name="android.hardware.location.network" android:required="false" />
     <application android:name=".SlotApplication" android:allowBackup="false"
         android:label="@string/app_name" android:icon="@drawable/ic_app"
         android:supportsRtl="true" android:theme="@style/AppTheme"
-        android:enableOnBackInvokedCallback="false">
-        <!-- Muestra las jugadas guardadas. Solo se abre desde la propia aplicación. -->
+        android:localeConfig="@xml/locales_config" android:enableOnBackInvokedCallback="false">
+        <!-- Servicio enlazado a la app: se libera al salir y no acepta conexiones externas. -->
+        <service android:name=".audio.AudioService" android:exported="false" />
+        <!-- El detalle se abre desde el histórico o desde una notificación propia. -->
+        <activity android:name=".ui.VictoryActivity" android:exported="false" android:parentActivityName=".ui.MainActivity" />
+        <activity android:name=".ui.SettingsActivity" android:exported="false" />
+        <activity android:name=".ui.HelpActivity" android:exported="false" />
         <activity android:name=".ui.HistoryActivity" android:exported="false" />
-        <!-- Muestra el saldo, los tres rodillos y los botones para jugar. -->
         <activity android:name=".ui.GameActivity" android:exported="false" />
-        <!-- Es la bienvenida y permite iniciar, continuar o empezar una nueva partida. -->
+        <!-- Bienvenida y punto de entrada al tocar el icono de la aplicación. -->
         <activity android:name=".ui.MainActivity" android:exported="true">
-            <!-- MAIN y LAUNCHER hacen que esta pantalla se abra al tocar el icono de la app. -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

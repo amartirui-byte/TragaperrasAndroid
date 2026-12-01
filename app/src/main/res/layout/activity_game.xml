@@ -28,6 +28,8 @@
                 <Button android:id="@+id/spin_button" style="@style/PrimaryButton" android:layout_width="0dp" android:layout_weight="1" android:layout_marginEnd="4dp" android:text="@string/spin" android:enabled="false" />
                 <Button android:id="@+id/stop_button" style="@style/SecondaryButton" android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="4dp" android:text="@string/stop" android:enabled="false" />
             </LinearLayout>
+            <Button android:id="@+id/victory_button" style="@style/SecondaryButton" android:text="@string/view_victory" android:visibility="gone" />
+            <Button android:id="@+id/music_toggle" style="@style/QuietButton" android:text="@string/mute_music" />
             <Button android:id="@+id/leave_button" style="@style/QuietButton" android:text="@string/leave_game" android:enabled="false" />
         </LinearLayout>
     </ScrollView>

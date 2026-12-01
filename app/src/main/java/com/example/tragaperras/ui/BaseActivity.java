@@ -3,6 +3,7 @@ package com.example.tragaperras.ui;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.Context;
 import android.graphics.Color;
 import android.os.Build;
 import android.util.Log;
@@ -14,10 +15,26 @@ import com.example.tragaperras.R;
 import com.example.tragaperras.SlotApplication;
 import com.example.tragaperras.domain.GameRepository;
 import com.example.tragaperras.domain.GameRules;
+import com.example.tragaperras.settings.AppLanguages;
 
 /** Comportamiento visual común: barra de acción, márgenes del sistema, menú y mensajes. */
 public abstract class BaseActivity extends Activity {
     private boolean navigationEnabled = true;
+    private String languageAtCreation;
+
+    /** Aplica el idioma antes de cargar XML, textos y diálogos. */
+    @Override protected void attachBaseContext(Context context) {
+        languageAtCreation = AppLanguages.selected(context); super.attachBaseContext(AppLanguages.wrap(context));
+    }
+
+    /** Actualiza pantallas antiguas de la pila cuando se cambió de idioma en Ajustes. */
+    @Override protected void onResume() {
+        super.onResume();
+        if (!languageAtCreation.equals(AppLanguages.selected(this))) recreate();
+    }
+
+    /** Agrupa los componentes compartidos de la aplicación. */
+    protected SlotApplication app() { return (SlotApplication) getApplication(); }
 
     /** Conecta la Toolbar nativa y evita que el contenido quede bajo las barras del sistema. */
     protected void configureScreen(int title) {
@@ -70,6 +87,14 @@ public abstract class BaseActivity extends Activity {
             new AlertDialog.Builder(this).setTitle(R.string.rules_title).setMessage(getString(R.string.rules_message,
                     GameRules.INITIAL_COINS, GameRules.SPIN_COST, GameRules.THREE_EQUAL_PRIZE,
                     GameRules.TWO_EQUAL_PRIZE)).setPositiveButton(R.string.understood, null).show();
+            return true;
+        }
+        if (item.getItemId() == R.id.menu_settings) {
+            if (!(this instanceof SettingsActivity)) startActivity(new Intent(this, SettingsActivity.class));
+            return true;
+        }
+        if (item.getItemId() == R.id.menu_help) {
+            if (!(this instanceof HelpActivity)) startActivity(new Intent(this, HelpActivity.class));
             return true;
         }
         return super.onOptionsItemSelected(item);
