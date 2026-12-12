@@ -10,6 +10,7 @@ import java.util.Map;
 
 /** Representa el JSON de Firestore; sus enteros de 64 bits se reciben como texto. */
 public final class RankingJson {
+    /** Agrupa los modelos de consulta y respuesta; no representa una fila de la clasificación. */
     private RankingJson() { }
     /** Cuerpo de documents:runQuery con límite y orden calculados en el servidor. */
     public static final class Request { public final Query structuredQuery = new Query(); }

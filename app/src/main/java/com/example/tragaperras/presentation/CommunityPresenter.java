@@ -35,7 +35,7 @@ public final class CommunityPresenter {
         view.session("", repository.configured());
         accountSubscription.set(repository.accounts().observeOn(ui).subscribe(this::changedAccount, this::failed));
     }
-    /** Evita que una respuesta antigua dibuje datos de otra cuenta. */
+    /** Al cambiar de jugador se cancelan las consultas y el perfil anterior deja de ser visible. */
     private void changedAccount(String uid) {
         request.set(null); sessionSubscriptions.clear(); owner = uid; loading = false;
         if (view == null) return;
@@ -49,7 +49,7 @@ public final class CommunityPresenter {
             if (view != null) view.pot(value);
         }, error -> { if (view != null) view.showError(error); }));
     }
-    /** Recarga el perfil y las diez mejores puntuaciones; también permite recuperarse tras un corte de red. */
+    /** Consulta el saldo actual y la clasificación a la vez; el récord puede superar el saldo actual. */
     public void refresh() {
         if (view == null || owner.isEmpty() || loading) return;
         setBusy(true);

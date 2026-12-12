@@ -9,7 +9,7 @@ import retrofit2.http.Path;
 
 /** Llamada REST real a Firebase; el token viaja en la cabecera y nunca en la URL. */
 interface FirestoreRestApi {
-    /** Pide como máximo diez perfiles ordenados por su mejor saldo. */
+    /** La consulta pide a Firestore que ordene por récord y limite los resultados antes de enviarlos. */
     @POST("v1/projects/{project}/databases/(default)/documents:runQuery")
     Call<List<RankingJson.Response>> topTen(@Path("project") String project,
             @Header("Authorization") String bearer, @Body RankingJson.Request query);

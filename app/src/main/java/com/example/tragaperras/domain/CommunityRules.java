@@ -7,11 +7,12 @@ public final class CommunityRules {
     public static final int MAX_COINS = 1_000_000_000;
     private final GameRules game = new GameRules();
 
-    /** Calcula el premio total y el bote restante; la aportación forma parte del coste de diez. */
+    /** Descuenta diez monedas una sola vez: de ese coste se destina una al bote. */
     public Outcome calculate(int coins, int pot, int[] symbols) {
         if (coins < GameRules.SPIN_COST || coins > MAX_COINS || pot < 0 || pot >= MAX_COINS)
             throw new IllegalArgumentException("Saldo o bote fuera de rango");
         int basePrize = game.calculatePrize(symbols);
+        // El símbolo 4 es la gema. Su trío recibe el premio normal y el bote con la última aportación.
         boolean jackpot = symbols[0] == 4 && symbols[1] == 4 && symbols[2] == 4;
         int contributed = pot + CONTRIBUTION;
         int bonus = jackpot ? contributed : 0;

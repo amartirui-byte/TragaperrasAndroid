@@ -19,7 +19,7 @@ public final class FirebaseCommunityRepository implements CommunityRepository {
     private final RankingRestClient rest;
     private final CommunityRules rules = new CommunityRules();
 
-    /** Conserva servicios de aplicación, sin referencias a las pantallas. */
+    /** Comparte la sesión de Google entre la consulta REST y las transacciones de Firestore. */
     public FirebaseCommunityRepository(Context context, GoogleAccount account) {
         this.account = account;
         database = account.configured() ? FirebaseFirestore.getInstance(account.firebase()) : null;
@@ -36,11 +36,11 @@ public final class FirebaseCommunityRepository implements CommunityRepository {
         if (!configured()) throw failure(CommunityException.Reason.CONFIGURATION);
         if (expected.isEmpty() || !expected.equals(uid())) throw failure(CommunityException.Reason.SIGN_IN);
     }
-    /** Ubicación del perfil público, que contiene solamente alias y estadísticas. */
+    /** El UID identifica la cuenta aunque el jugador cambie de alias. */
     private DocumentReference profile(String uid) { return database.collection("players").document(uid); }
     /** Ubicación del recibo privado e inmutable de una operación. */
     private DocumentReference receipt(String uid, String id) { return profile(uid).collection("operations").document(id); }
-    /** Referencia única para el premio que comparten todos los jugadores. */
+    /** Todas las cuentas leen el mismo documento del bote, fuera del perfil de cada jugador. */
     private DocumentReference potRef() { return database.document("shared/pot"); }
     /** Consulta el perfil en el servidor; una cuenta nueva aún no tiene alias. */
     @Override public Maybe<CommunityPlayer> player() {
@@ -67,12 +67,13 @@ public final class FirebaseCommunityRepository implements CommunityRepository {
                     initial.put("lastOperationId", ""); initial.put("lastSpinId", "");
                     initial.put("updatedAt", FieldValue.serverTimestamp()); tx.set(profile(owner), initial);
                 } else tx.update(profile(owner), "name", alias, "updatedAt", FieldValue.serverTimestamp());
+                // Dar de alta un segundo jugador no debe reiniciar el bote de la primera cuenta.
                 if (!pot.exists()) tx.set(potRef(), initialPot());
                 return true;
             });
         })).flatMap(ignored -> player().switchIfEmpty(Single.error(failure(CommunityException.Reason.PROFILE))));
     }
-    /** El top diez siempre procede de una petición REST autenticada. */
+    /** Retrofit pide los diez mejores saldos históricos con la sesión activa en ese momento. */
     @Override public Single<List<RankingEntry>> ranking() { return Single.defer(() -> { requireAccount(uid()); return rest.load(); }); }
     /** Escucha el bote y avisa si el valor procede de la caché del dispositivo. */
     @Override public Observable<SharedPot> pot() {

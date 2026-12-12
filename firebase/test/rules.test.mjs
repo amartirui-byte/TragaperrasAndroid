@@ -10,9 +10,11 @@ let env, alice, bob;
 
 // Los tokens de estos contextos son de prueba y solo se aceptan en el emulador local.
 function member(uid) { return env.authenticatedContext(uid, { firebase: { sign_in_provider: 'google.com' } }).firestore(); }
+// Prepara un jugador nuevo con el mismo saldo y récord que asigna Android.
 function profile(name) {
   return { name, coins: 100, bestCoins: 100, session: 1, totalSpins: 0, lastOperationId: '', lastSpinId: '', updatedAt: serverTimestamp() };
 }
+// El bote de partida se comparte entre las cuentas simuladas de cada prueba.
 function initialPot() {
   return { coins: 100, awards: 0, lastAward: 0, lastWinnerUid: '', lastWinnerName: '', lastUid: '', lastOperationId: '', updatedAt: serverTimestamp() };
 }

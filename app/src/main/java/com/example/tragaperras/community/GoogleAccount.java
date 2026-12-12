@@ -34,7 +34,11 @@ public final class GoogleAccount {
     private final String webClientId;
     private final Executor main = command -> new Handler(Looper.getMainLooper()).post(command);
 
-    /** Detecta la configuración real; no crea cuentas ni credenciales de ejemplo. */
+    /**
+     * Gradle genera los recursos de Firebase a partir de app/google-services.json.
+     * Busco el cliente web por nombre porque la copia sin ese archivo también debe
+     * poder compilar y abrir las partidas locales.
+     */
     public GoogleAccount(Context context) {
         this.context = context.getApplicationContext();
         firebase = FirebaseApp.initializeApp(this.context);
@@ -42,7 +46,7 @@ public final class GoogleAccount {
         int resource = context.getResources().getIdentifier("default_web_client_id", "string", context.getPackageName());
         webClientId = resource == 0 ? "" : context.getString(resource);
     }
-    /** La comunidad necesita el proyecto de Firebase y su cliente OAuth de tipo web. */
+    /** Solo se ofrece el acceso cuando hay una aplicación Firebase y un cliente web de Google. */
     public boolean configured() { return firebase != null && !webClientId.isEmpty(); }
     /** Identificador del proyecto utilizado por el endpoint REST de Firestore. */
     public String projectId() { return firebase == null ? "" : firebase.getOptions().getProjectId(); }
@@ -58,11 +62,15 @@ public final class GoogleAccount {
             auth.addAuthStateListener(listener); emitter.setCancellable(() -> auth.removeAuthStateListener(listener));
         }).distinctUntilChanged();
     }
-    /** Abre el selector de Google y cambia su token por una sesión de Firebase. */
+    /**
+     * El selector de Android devuelve una credencial de Google. Con ella se abre
+     * la sesión de Firebase y se entrega al juego únicamente el identificador de usuario.
+     */
     public Single<String> signIn(Activity activity) {
         if (!configured()) return Single.error(new CommunityException(CommunityException.Reason.CONFIGURATION));
         Single<String> googleToken = Single.create(emitter -> {
             CancellationSignal cancellation = new CancellationSignal(); emitter.setCancellable(cancellation::cancel);
+            // Google necesita el ID del cliente web para emitir el token que acepta Firebase.
             GetCredentialRequest request = new GetCredentialRequest.Builder()
                     .addCredentialOption(new GetSignInWithGoogleOption.Builder(webClientId).build()).build();
             CredentialManager.create(activity).getCredentialAsync(activity, request, cancellation, main,
@@ -101,7 +109,7 @@ public final class GoogleAccount {
             return value.getToken();
         });
     }
-    /** Cierra Firebase y limpia la elección de cuenta para permitir elegir otra al volver. */
+    /** Cierra la sesión del juego y permite elegir otra cuenta sin borrar la cuenta del dispositivo. */
     public Completable signOut() {
         return Completable.create(emitter -> {
             if (auth != null) auth.signOut();

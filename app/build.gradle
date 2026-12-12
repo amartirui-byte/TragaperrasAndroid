@@ -1,8 +1,13 @@
 plugins { id 'com.android.application' }
 
-// La versión local se puede compilar antes de añadir la configuración de Firebase.
-if (file('google-services.json').exists()) {
+// El complemento genera los recursos de Firebase y el cliente web que usa GoogleAccount.
+// La ruta parte del módulo app, junto a este build.gradle.
+if (file('google-services.json').isFile()) {
     apply plugin: 'com.google.gms.google-services'
+} else {
+    // El modo local sigue disponible, pero esta compilación no puede iniciar sesión.
+    logger.warn('Tragaperras: falta app/google-services.json. Solo estará disponible el juego local. ' +
+            'Para activar Comunidad, añade el archivo, sincroniza Gradle y vuelve a ejecutar la app.')
 }
 
 android {
@@ -27,7 +32,7 @@ android {
 }
 
 dependencies {
-    // Versiones compatibles con SDK 35; el BoM mantiene coordinadas las bibliotecas Firebase.
+    // El BoM mantiene compatibles Firebase Auth (sesión) y Firestore (datos de la partida).
     implementation platform('com.google.firebase:firebase-bom:34.7.0')
     implementation 'com.google.firebase:firebase-auth'
     implementation 'com.google.firebase:firebase-firestore'
@@ -35,7 +40,7 @@ dependencies {
     implementation 'androidx.credentials:credentials:1.5.0'
     implementation 'androidx.credentials:credentials-play-services-auth:1.5.0'
     implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
-    // Retrofit consulta Firestore por REST y Gson convierte sus respuestas JSON.
+    // La clasificación se consulta por REST. El SDK de Firestore gestiona los giros y el bote.
     implementation 'com.squareup.retrofit2:retrofit:3.0.0'
     implementation 'com.squareup.retrofit2:converter-gson:3.0.0'
     implementation 'com.google.code.gson:gson:2.13.2'

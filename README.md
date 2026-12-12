@@ -1,20 +1,47 @@
 # Tragaperras Android — Producto 3
 
-Juego de azar nativo para Android Studio, escrito en Java y XML, con SQLite y RxJava. Esta versión conserva las funciones del producto 2 y añade Google, Firebase, un top diez y un premio común. Las funciones están comentadas en español y la interfaz está separada de reglas y acceso a datos.
+Juego de azar para Android con tres rodillos y monedas virtuales. En el modo local, SQLite guarda el saldo y el historial en el dispositivo. En **Comunidad**, cada cuenta de Google tiene su propio saldo y comparte con los demás jugadores la clasificación y el bote. El proyecto está escrito en Java, con pantallas XML y operaciones asíncronas mediante RxJava.
 
-**Estado:** he probado el acceso con Google en el emulador Android conectado a Cloud Firestore. Tras alternar dos cuentas, las dos mostraron la misma clasificación y un bote de 102 monedas confirmado por el servidor. Las capturas están en la página 7 de la memoria.
+## Qué versión abrir
+
+| Copia | Contenido | Uso |
+| --- | --- | --- |
+| **GitHub** | Código, recursos, Gradle Wrapper, pruebas, reglas de Firestore y documentación. Sin `app/google-services.json`. | Revisar el proyecto y jugar en modo local. Para probar Comunidad hay que añadir la configuración de Firebase. |
+| **Completa** | El mismo proyecto y el archivo de cliente `app/google-services.json`. | Abrir en el equipo registrado en Firebase, jugar en Comunidad y grabar el vídeo. Esta copia es de uso local. |
+
+> **Si el botón «Iniciar sesión con Google» está desactivado y aparece el aviso de que Comunidad no está configurada**, comprueba que existe `app/google-services.json` junto a `app/build.gradle`. Una compilación correcta sin ese archivo solo habilita el juego local. Tras añadirlo, sincroniza Gradle y vuelve a ejecutar la app.
+
+## Qué se excluye de GitHub y por qué
+
+| Archivo o carpeta | Motivo |
+| --- | --- |
+| `app/google-services.json` | Identifica el proyecto de Firebase de las pruebas. Lo mantengo fuera del repositorio para que otras instalaciones no apunten por defecto a esa misma base de datos. No es una clave de administrador. |
+| Claves de firma (`*.jks`, `*.keystore`), cuentas de servicio, contraseñas y archivos `.env` | Son credenciales privadas. La app Android no necesita una cuenta de servicio. |
+| `local.properties`, `.idea/` y `*.iml` | Contienen rutas o preferencias propias de cada ordenador. |
+| `.gradle/`, `build/`, APK, registros y `firebase/node_modules/` | Son resultados de compilación, cachés o dependencias que se pueden volver a generar. |
+| Bases de datos locales | El dispositivo crea el historial de cada instalación. El repositorio incluye la estructura y las migraciones, no las partidas personales. |
+
+Sí se incluyen `gradle/`, `gradlew`, `gradlew.bat` y los archivos de compilación. La carpeta `firebase/` contiene las reglas, los índices y las pruebas locales. No contiene una copia de la base de datos en la nube.
 
 ## Abrir en Android Studio
 
-1. Descomprime y abre la carpeta `TragaperrasAndroid`, que contiene `settings.gradle`.
-2. Selecciona **Gradle JVM 21**. El código utiliza Java 17; Gradle Wrapper es 8.13 y Android Gradle Plugin 8.13.2.
-3. Instala Android SDK Platform **35** y Build Tools **35.0.0**. La app admite Android 7 (API 24) o posterior.
-4. Sincroniza Gradle, selecciona el módulo `app`, elige móvil/emulador y pulsa **Run**.
-5. Para conectar Comunidad, sigue [Configurar Firebase](docs/producto3/Configurar_Firebase.md). El archivo real debe ir en `app/google-services.json`.
+1. Descomprime el ZIP en una carpeta nueva. En **File → Open**, elige la carpeta que contiene `settings.gradle`, `gradlew.bat` y `app/`.
+2. Usa **JVM 21** para Gradle. El proyecto utiliza Java 17, Gradle 8.13 y Android Gradle Plugin 8.13.2.
+3. En SDK Manager comprueba que tienes Android SDK Platform **35** y Build Tools **35.0.0**. La app admite Android 7 (API 24) o posterior.
+4. Para Comunidad, utiliza un dispositivo con Servicios de Google Play, conexión a Internet y una cuenta de Google añadida. En el emulador se recomienda una imagen **Google Play**.
+5. Pulsa **File → Sync Project with Gradle Files**. Cuando termine, selecciona el módulo `app` y el dispositivo y pulsa **Run**.
 
-Conserva una copia del producto 2. Para actualizar la app sin perder datos, utiliza el mismo paquete y certificado de depuración de tu ordenador. No desinstales ni borres datos. `versionCode` sube a **3** y SQLite migra de las versiones 1 o 2 a la 3.
+Para conservar las partidas existentes utiliza el mismo dispositivo y la misma firma. Evita desinstalar o borrar los datos de la app. SQLite actualiza las versiones 1 y 2 a la 3.
 
-La primera sincronización necesita Internet. El modo local sigue funcionando sin conexión; los giros comunitarios requieren el servidor.
+### Cómo probar Comunidad desde otra instalación
+
+La aplicación está registrada como `com.example.tragaperras`. Si la compilas con otro certificado, Google necesita que su **SHA-1** esté registrada. La huella corresponde al certificado que firma la app, no a la cuenta del jugador ni al modelo de teléfono.
+
+1. En la terminal de Android Studio, desde la raíz del proyecto, ejecuta `.\gradlew.bat :app:signingReport` en Windows o `./gradlew :app:signingReport` en macOS o Linux.
+2. Si se usa el mismo proyecto Firebase, facilita al responsable la huella de la variante `debug` para registrarla. No envíes el almacén de claves. Si prefieres usar tu propio proyecto, sigue la guía de [configuración de Firebase](docs/producto3/Configurar_Firebase.md) para activar Google y publicar las reglas.
+3. Coloca el archivo de cliente actualizado en `app/google-services.json`, sincroniza y ejecuta la app. Con un proyecto Firebase distinto se empieza con otra clasificación y otro bote.
+
+Si ya utilizas la copia completa y la misma firma registrada, **no necesitas crear otro proyecto ni volver a publicar las reglas**.
 
 ## Reglas y modalidades
 
@@ -94,17 +121,15 @@ Las responsabilidades de cada clase se explican en [Clases y flujos](docs/produc
 
 ## Firebase, REST y concurrencia
 
-Se utiliza **Cloud Firestore**, junto con Firebase Auth y Credential Manager. El top diez ejecuta realmente una llamada **Retrofit** a `documents:runQuery`; **Gson** convierte el JSON tipado. La comparación con Moshi está en [Análisis de bibliotecas](docs/producto3/Analisis_Moshi_Gson_Retrofit.md).
+Credential Manager abre el selector de cuentas y Firebase Authentication gestiona la sesión. Al cargar la clasificación, **Retrofit** envía una petición POST a `documents:runQuery`. **Gson** convierte la respuesta de Cloud Firestore en los datos que muestra la pantalla. La comparación con Moshi está en [Análisis de bibliotecas](docs/producto3/Analisis_Moshi_Gson_Retrofit.md).
 
 El acceso al backend y a SQLite se realiza fuera del hilo visual. Cada giro guarda un UUID y símbolos antes de enviarse. Firestore confirma perfil, bote y recibo en una transacción. Después se importa el recibo en SQLite mediante un índice único. Si se pierde la respuesta o se cierra la pantalla, se recupera el mismo identificador; no se cobra una segunda apuesta. Los cambios de cuenta cancelan las respuestas visuales anteriores.
 
 Las reglas exigen Google, limitan los cambios de datos y comprueban coste, símbolos, premios y aportaciones. **El sorteo se genera en el cliente:** un cliente manipulado podría elegir símbolos válidos y las reglas no detectarían esa manipulación. Es un prototipo académico de monedas virtuales; un sistema competitivo necesitaría sorteo autorizado por un servidor. No se utiliza dinero real.
 
-Esta copia para GitHub excluye `app/google-services.json`. Si ya tienes la app conectada a Firebase, conserva el archivo de tu instalación. En una instalación nueva, sigue la guía de configuración para utilizar Comunidad. Sin el archivo, la partida local sigue disponible.
-
 ## Verificación
 
-[Validacion.json](docs/producto3/Validacion.json) recoge 39 pruebas Java, 21 de Firestore en el emulador local y 5 de migración SQLite. Por separado, he comprobado en Android el acceso con Google, el cambio de cuenta, las dos posiciones de la clasificación y la lectura del bote compartido.
+[Validacion.json](docs/producto3/Validacion.json) recoge 39 pruebas Java, 21 de Firestore en el emulador local y 5 de migración SQLite. En la prueba manual alterné dos cuentas de Google en un emulador Android. En las dos aparecieron la misma clasificación y un bote de 102 monedas confirmado por el servidor. Las capturas están en la página 7 de la memoria.
 
 ```powershell
 # Desde la raíz, en Windows: compila y comprueba la parte Android.
@@ -127,13 +152,17 @@ En macOS/Linux se utiliza `./gradlew` en lugar de `gradlew.bat`. Las pruebas de 
 - [Análisis de Moshi, Gson y Retrofit](docs/producto3/Analisis_Moshi_Gson_Retrofit.md).
 - [Pruebas, vídeo y Git](docs/producto3/Pruebas_y_video.md).
 
-Para entregar, graba la demostración, completa los enlaces de `docs/producto3/entrega` y sube el contenido del proyecto a la rama `producto-3` del repositorio FP JE UOC. El ZIP del aula contiene la memoria en PDF, el enlace al repositorio y el vídeo o su enlace.
+Para GitHub, descomprime la versión **GitHub** y copia el contenido de la raíz del proyecto a la rama `producto-3`. Comprueba que `settings.gradle` y `README.md` quedan en la raíz y que en los cambios no aparece `app/google-services.json`. Si ya se había añadido a Git, el archivo `.gitignore` por sí solo no deja de seguirlo. Al subir archivos por la web utiliza exclusivamente la copia GitHub.
+
+Para el aula, graba la demostración de la app, completa los archivos de enlaces de `docs/producto3/entrega` y prepara un ZIP con la memoria, el enlace al repositorio y el vídeo o su enlace.
 
 ## Recursos y licencias
 
 Se mantienen las melodías externas con sus créditos CC0, la melodía y efectos sintetizados del proyecto, los recursos vectoriales y `GRADLE-LICENSE.txt`. Las bibliotecas conservan sus licencias propias. Consulta las fuentes adicionales en la memoria y en el análisis de bibliotecas.
 
 - [Firebase Google en Android](https://firebase.google.com/docs/auth/android/google-signin)
+- [Configuración del cliente Firebase](https://firebase.google.com/docs/projects/learn-more?hl=es)
+- [Certificado de firma y huella SHA-1](https://developers.google.com/android/guides/client-auth?hl=es-419)
 - [Transacciones de Firestore](https://firebase.google.com/docs/firestore/manage-data/transactions)
 - [Reglas de Firestore](https://firebase.google.com/docs/firestore/security/rules-conditions)
 - [Firestore REST](https://firebase.google.com/docs/firestore/use-rest-api)

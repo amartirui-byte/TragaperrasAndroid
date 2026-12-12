@@ -68,7 +68,6 @@ Estos casos sirven para ampliar la comprobación y son independientes de la grab
 | Reapertura y rotación | Cerrar/reabrir y girar pantalla: se recuperan el saldo confirmado y la última combinación. | Pendiente |
 | Funciones del producto 2 | Probar audio/foco, captura, calendario, notificación y ubicación en una victoria online. | Pendiente |
 | Idiomas | Cambiar a inglés y revisar Comunidad, reglas, errores, ayuda y detalle. | Pendiente |
-
 | Cancelar el acceso | Cerrar el selector de Google sin elegir cuenta y volver a abrirlo. | Pendiente |
 
 ## Entrega
@@ -78,4 +77,4 @@ Estos casos sirven para ampliar la comprobación y son independientes de la grab
 - Completar `entrega/Enlace_repositorio.txt` y `entrega/Enlace_video.txt` con enlaces reales.
 - Crear el ZIP del aula con los documentos y enlaces indicados en el enunciado. Nombre: `Producto3(P código FP.061)_Apellido1Apellido2_Nombre.zip`, sustituyendo apellidos y nombre según el formato del aula.
 
-Mensaje de commit propuesto: **Añade comunidad con Google, ranking Firebase, bote compartido y documentación del producto 3.**
+Mensaje de commit propuesto: **Actualiza el README y los comentarios del producto 3: configuración de Firebase y archivos excluidos de GitHub.**

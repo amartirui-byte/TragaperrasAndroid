@@ -29,13 +29,13 @@ final class GameDatabase extends SQLiteOpenHelper {
         addCommunityColumns(db);
     }
 
-    /** Amplía el producto 1 sin borrar monedas, sesiones ni jugadas anteriores. */
+    /** Desde la versión 1 se aplican los dos cambios; desde la 2 solo faltan los datos de Comunidad. */
     @Override public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         if (oldVersion < 2) addDeviceColumns(db);
         if (oldVersion < 3) addCommunityColumns(db);
     }
 
-    /** Añade columnas opcionales para conservar las jugadas de la versión anterior. */
+    /** Los giros antiguos se conservan aunque no tuvieran duración, ubicación o evento de calendario. */
     private void addDeviceColumns(SQLiteDatabase db) {
         db.execSQL("ALTER TABLE spins ADD COLUMN duration_ms INTEGER");
         db.execSQL("ALTER TABLE spins ADD COLUMN latitude REAL");
@@ -46,7 +46,7 @@ final class GameDatabase extends SQLiteOpenHelper {
         db.execSQL("ALTER TABLE spins ADD COLUMN notification_sent INTEGER NOT NULL DEFAULT 0");
     }
 
-    /** Relaciona los recibos online con SQLite sin cambiar el saldo del jugador local. */
+    /** El par cuenta y operación evita importar dos veces un giro sin limitar las partidas locales. */
     private void addCommunityColumns(SQLiteDatabase db) {
         db.execSQL("ALTER TABLE spins ADD COLUMN community_uid TEXT");
         db.execSQL("ALTER TABLE spins ADD COLUMN community_operation TEXT");

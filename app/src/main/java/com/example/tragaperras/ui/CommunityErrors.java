@@ -5,6 +5,7 @@ import com.example.tragaperras.domain.CommunityException;
 
 /** Asocia cada fallo de comunidad a un mensaje traducido y comprensible. */
 final class CommunityErrors {
+    /** La traducción se resuelve en la pantalla, sin conservar una referencia a la actividad. */
     private CommunityErrors() { }
     /** Mantiene los detalles de Firebase fuera de los mensajes visibles. */
     static int message(CommunityException error) {

@@ -102,10 +102,11 @@ public final class CommunityActivity extends BaseActivity implements CommunityPr
     }
     /** Cambia el indicador de carga y las acciones disponibles. */
     @Override public void busy(boolean value) { loading = value; controls(); }
-    /** Aplica las condiciones del estado visual sin tomar decisiones sobre premios. */
+    /** Evita abrir dos selectores de cuenta o empezar una partida sin un perfil confirmado. */
     private void controls() {
         boolean idle = !loading && !actionRunning;
         findViewById(R.id.community_login).setVisibility(!signedIn ? View.VISIBLE : View.GONE);
+        // Sin configuración de Firebase se muestra el aviso de Comunidad y sigue disponible el modo local.
         findViewById(R.id.community_login).setEnabled(configured && idle);
         findViewById(R.id.community_logout).setEnabled(idle);
         findViewById(R.id.community_save).setEnabled(signedIn && idle);

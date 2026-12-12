@@ -1,12 +1,18 @@
 # Conectar el producto 3 a Firebase
 
-En las pruebas del producto 3 ya se registró la app, se activó Google y se publicaron las reglas de Firestore. Si utilizas esa instalación, pasa a la comprobación del apartado 6. Para una copia nueva, añade tu configuración local y registra la firma del ordenador que utilices. Esta guía describe el proceso completo desde cero.
+El proyecto de pruebas tiene habilitado el acceso con Google y las reglas de Firestore publicadas. Elige el caso que corresponde a tu instalación:
+
+- **Copia completa en el equipo registrado:** comprueba que existe `app/google-services.json`, sincroniza Gradle y ve al apartado 6.
+- **Copia de GitHub con acceso al mismo proyecto Firebase:** pide el archivo Android al responsable del proyecto. Si utilizas otra firma, obtén la huella SHA-1 del apartado 2 y pide que la registre. Añade el archivo actualizado según el apartado 3. No hace falta crear otra base de datos.
+- **Copia de GitHub con un proyecto Firebase propio:** sigue todos los apartados desde el principio. En este caso la clasificación y el bote serán nuevos.
+
+El modo local funciona sin Firebase. Las dos copias tienen las mismas reglas de juego.
 
 ## 1. Crear el proyecto
 
 1. Abre [Firebase Console](https://console.firebase.google.com/) con tu cuenta de Google.
 2. Crea un proyecto y elige un nombre, por ejemplo **Tragaperras Producto 3**. El identificador debe ser único; conserva el que te proponga la consola o elige uno disponible.
-3. Google Analytics y las ayudas de IA son opcionales para esta práctica. No hacen falta para el juego.
+3. Google Analytics es opcional para esta práctica.
 4. Mantén el plan **Spark**. Esta versión utiliza Authentication y Cloud Firestore Standard y puede probarse dentro de sus cuotas gratuitas. No necesita Cloud Functions, Cloud Storage ni activar una cuenta de facturación.
 
 Consulta las [cuotas oficiales](https://firebase.google.com/pricing) si cambian las opciones de la consola. No se debe cambiar a Blaze para completar esta guía.
@@ -34,10 +40,10 @@ En macOS/Linux se utiliza `./gradlew signingReport`. Si aparece la incompatibili
 2. En **Método de acceso / Sign-in method**, habilita **Google**.
 3. Selecciona tu correo de asistencia si la consola lo solicita y guarda.
 4. Vuelve a Configuración del proyecto → General → Tu aplicación Android y descarga **de nuevo** `google-services.json`. Es importante hacerlo después de habilitar Google y registrar las huellas, para incluir el cliente OAuth.
-5. Copia el archivo en **`TragaperrasAndroid/app/google-services.json`**, junto a `app/build.gradle`. No va en `res`, `src` ni en la carpeta raíz del proyecto.
+5. Copia el archivo en **`app/google-services.json`**, junto a `app/build.gradle`. No va en `res`, `src` ni en la carpeta raíz del proyecto. Revisa que la descarga no haya añadido un sufijo como `(1)`.
 6. En Android Studio, pulsa **Sync Project with Gradle Files** y vuelve a compilar.
 
-No cambies los identificadores dentro del JSON ni inventes sus valores. Este archivo identifica tu proyecto; no es una clave de administración. Está excluido del repositorio para que cada instalación tenga su propia configuración. No descargues ni compartas claves privadas de cuentas de servicio para esta app.
+Este archivo identifica el proyecto. El complemento Google Services lo usa para generar los recursos de Android, entre ellos el identificador de cliente web. El archivo queda fuera de Git. Firebase Authentication identifica al jugador y las reglas de Firestore controlan las lecturas y escrituras. La aplicación no utiliza claves de administrador.
 
 Referencia: [acceso con Google en Android mediante Firebase](https://firebase.google.com/docs/auth/android/google-signin).
 
@@ -75,14 +81,13 @@ La CLI es opcional: copiar y publicar las reglas desde la consola basta. No ejec
 
 ## 6. Primera comprobación en Android Studio
 
-1. Usa tu móvil con Google Play Services o un emulador con imagen **Google Play**. Añade tu cuenta de Google en los ajustes del dispositivo. Puede ser necesario crear un emulador distinto del utilizado para el producto 1.
+1. Utiliza el móvil o el emulador con Servicios de Google Play y una cuenta de Google añadida en los ajustes de Android.
 2. Ejecuta la app y entra en **Comunidad**.
 3. Pulsa **Iniciar sesión con Google**, elige una cuenta y escribe un alias de 3 a 24 caracteres.
-4. Pulsa **Guardar alias**. Deben aparecer 100 monedas online y el perfil en la clasificación.
-5. Pulsa **Jugar en comunidad**. Tras un giro, vuelve a Comunidad: el saldo se recupera del servidor y el bote ha recibido una moneda de su coste.
-6. Pulsa **Cerrar sesión**, entra con una segunda cuenta de Google, guarda otro alias y compara la clasificación y el bote. También puedes hacerlo en otro dispositivo. Para compilar desde otro ordenador, registra su huella de firma.
-7. Guarda otro alias. Comprueba que ambas personas aparecen en el ranking y ven el mismo bote.
-8. Comprueba el caso de tres gemas cuando se produzca: se abonan 100 monedas más el bote, incluida la aportación actual; el bote queda a cero. No hay botón para forzar premios en la app entregada.
+4. Pulsa **Guardar alias** si es una cuenta nueva. Se inicia con 100 monedas. Una cuenta existente recupera su saldo y su récord.
+5. Fíjate en el bote y pulsa **Jugar en comunidad**. Después de un giro vuelve a la pantalla anterior. Si nadie más ha jugado, el bote habrá subido una moneda, salvo que hayan salido tres gemas.
+6. Pulsa **Cerrar sesión**, entra con una segunda cuenta y guarda su alias si es nueva. Comprueba que la clasificación muestra los dos perfiles y que el bote mantiene el último importe confirmado.
+7. Con tres gemas se abonan 100 monedas más el bote, incluida la aportación del giro. El bote queda a cero.
 
 En Firestore verás `players`, `shared/pot` y los recibos dentro de `players/{uid}/operations`. En Authentication aparecerán las cuentas que han accedido.
 
@@ -90,7 +95,7 @@ En Firestore verás `players`, `shared/pot` y los recibos dentro de `players/{ui
 
 | Mensaje o síntoma | Qué revisar |
 | --- | --- |
-| Comunidad todavía no configurada | JSON dentro de `app/`, sincronización Gradle y descarga posterior a habilitar Google. |
+| Botón de acceso desactivado y aviso de Comunidad sin configurar | Comprueba que has abierto la carpeta correcta. Añade `app/google-services.json`, sincroniza y ejecuta de nuevo. Si el fichero es anterior a la activación de Google, descarga el actualizado. |
 | No hay credencial de Google | Cuenta añadida al móvil, Google Play Services y emulador con Google Play. |
 | No se pudo acceder / error del desarrollador | Paquete exacto, SHA1 del certificado usado, proveedor Google y cliente OAuth del JSON. |
 | Firebase no permite esta operación | Publicación completa de `firestore.rules`, base `(default)` y cuenta Google autenticada. |

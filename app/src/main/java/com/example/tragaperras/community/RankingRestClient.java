@@ -25,7 +25,7 @@ final class RankingRestClient {
                         .readTimeout(15, TimeUnit.SECONDS).callTimeout(20, TimeUnit.SECONDS).build())
                 .addConverterFactory(GsonConverterFactory.create()).build().create(FirestoreRestApi.class);
     }
-    /** Renueva el token una sola vez si el servidor responde que ha caducado. */
+    /** Renueva la credencial una vez ante un 401 y descarta la respuesta si ya cambió la cuenta. */
     Single<List<RankingEntry>> load() {
         String uid = account.uid();
         return account.token(uid, false).flatMap(this::request)

@@ -16,6 +16,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
 
 /** Adapta las tareas de Firebase a RxJava sin bloquear el hilo visual. */
 final class FirebaseTasks {
+    /** Solo hay métodos estáticos: el estado de cada operación pertenece a su propia tarea. */
     private FirebaseTasks() { }
     /** Espera en un hilo de datos; un recibo persistente permite recuperar una escritura tardía. */
     static <T> Single<T> single(Callable<Task<T>> start) {

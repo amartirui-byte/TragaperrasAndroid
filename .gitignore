@@ -1,14 +1,54 @@
-# Archivos específicos del ordenador y resultados de compilación.
+# Android Studio y Gradle crean estas carpetas y rutas en cada equipo.
 .gradle/
+.kotlin/
 .idea/
 local.properties
 **/build/
 *.iml
+*.apk
+*.aab
+*.apks
+.externalNativeBuild/
+.cxx/
+captures/
+*.log
+.DS_Store
+Thumbs.db
+
+# La firma pertenece al ordenador que genera el APK. No se comparte con el código.
 *.jks
 *.keystore
-# Configuración personal de Firebase y herramientas opcionales para probar reglas.
-app/google-services.json
+*.p12
+*.pem
+*.key
+*.pfx
+*.der
+*.crt
+key.properties
+keystore.properties
+signing.properties
+secrets.properties
+.env
+.env.*
+*firebase-adminsdk*.json
+*service-account*.json
+*serviceAccount*.json
+*service_account*.json
+credentials.json
+client_secret*.json
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# La versión completa ya lleva el archivo de cliente en app/. Cada copia de GitHub
+# tiene que añadirlo localmente para conectar Comunidad a su proyecto de Firebase.
+google-services*.json
+
+# Compartimos los archivos del proyecto, no ZIP que puedan contener la configuración local.
+*.zip
+
+# Las pruebas de Firestore instalan sus dependencias con npm ci.
 firebase/node_modules/
-firebase/*debug.log
 firebase/.firebase/
 firebase/.firebaserc

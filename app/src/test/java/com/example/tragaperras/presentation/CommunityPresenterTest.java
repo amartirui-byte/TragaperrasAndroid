@@ -63,22 +63,35 @@ public final class CommunityPresenterTest {
         SingleSubject<List<RankingEntry>> rows = SingleSubject.create();
         Single<CommunityPlayer> saved = Single.error(new UnsupportedOperationException());
         int rankingCalls;
+        /** Simula una instalación configurada para entrar en Comunidad. */
         public boolean configured() { return true; }
+        /** Identifica al jugador seleccionado en la última emisión. */
         public String uid() { return account.getValue(); }
+        /** Permite cambiar de cuenta mientras llega la clasificación. */
         public io.reactivex.rxjava3.core.Observable<String> accounts() { return account; }
+        /** Cada caso decide si el perfil existe y cuándo termina la lectura. */
         public Maybe<CommunityPlayer> player() { return profile; }
+        /** Simula el guardado del alias con una respuesta inmediata o aplazada. */
         public Single<CommunityPlayer> saveAlias(String alias) { return saved; }
+        /** Cuenta peticiones para detectar recargas duplicadas. */
         public Single<List<RankingEntry>> ranking() { rankingCalls++; return rows; }
+        /** Emite cambios del bote sin conectarse a Firestore. */
         public io.reactivex.rxjava3.core.Observable<SharedPot> pot() { return pot; }
     }
     /** Guarda el estado que recibiría la Activity para poder comprobarlo. */
     private static final class Screen implements CommunityPresenter.View {
         String uid; CommunityPlayer player; List<RankingEntry> rows = Collections.emptyList(); boolean busy; Throwable error;
+        /** Descarta el perfil y las filas de la sesión anterior. */
         public void session(String uid, boolean configured) { this.uid = uid; player = null; rows = Collections.emptyList(); }
+        /** Conserva el último perfil que habría recibido la pantalla. */
         public void player(CommunityPlayer value) { player = value; }
+        /** Guarda las posiciones mostradas tras la recarga. */
         public void ranking(List<RankingEntry> rows) { this.rows = rows; }
+        /** Aquí se comprueba la suscripción al bote, no el formato de su importe. */
         public void pot(SharedPot value) { }
+        /** Permite verificar que los controles vuelven a estar disponibles. */
         public void busy(boolean value) { busy = value; }
+        /** Recoge el último error sin abrir un diálogo de Android. */
         public void showError(Throwable error) { this.error = error; }
     }
 }

@@ -1,23 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Producto 3: conserva el juego local y añade una comunidad con Firebase.
-    Se conservan las reglas: 100 monedas iniciales, 10 por giro, 10 de premio
-    por pareja y 100 por trío. Monedas e histórico siguen guardándose en SQLite.
+    Producto 3. Desde Inicio se puede jugar en el dispositivo o entrar en Comunidad.
+    En los dos modos se empieza con 100 monedas virtuales. Cada giro cuesta 10,
+    una pareja devuelve 10 y un trío da 100.
 
-    Se mantienen la música seleccionable, sonidos, capturas de las victorias,
-    calendario, notificaciones, ubicación opcional, ayuda local y español/inglés.
-    El servicio de audio usa su propio hilo. SQLite, capturas y calendario se
-    procesan fuera de la interfaz. La ayuda y el juego local funcionan sin Internet.
+    El modo local usa SQLite y funciona sin conexión. Comunidad utiliza Google
+    para identificar al jugador y Firestore para guardar el saldo de su cuenta.
+    Una moneda de cada giro online va al bote común. Tres gemas ganan también
+    el bote. La clasificación muestra los diez mejores saldos históricos.
 
-    La comunidad utiliza una cuenta de Google, un saldo separado, un top diez
-    consultado mediante Retrofit y un bote compartido. Firestore confirma juntos
-    saldo, premio y recibo de cada giro. La comunidad sí necesita conexión.
-
-    Los permisos se solicitan al utilizar cada función. Si se deniegan, se puede
-    seguir jugando. La actualización de SQLite conserva los datos del producto 1.
+    Ambos modos comparten los rodillos, los sonidos y las opciones de victoria.
+    Los permisos se piden al usar cada función. Las actualizaciones de SQLite
+    conservan el historial de los productos 1 y 2.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Firebase y Retrofit se comunican con el backend por HTTPS. -->
+    <!-- Internet permite iniciar sesión, confirmar giros y consultar la clasificación. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Ubicación puntual al girar, solo si se activa en Ajustes. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
@@ -43,6 +40,7 @@
         <activity android:name=".ui.VictoryActivity" android:exported="false" android:parentActivityName=".ui.MainActivity" />
         <activity android:name=".ui.SettingsActivity" android:exported="false" />
         <activity android:name=".ui.HelpActivity" android:exported="false" />
+        <!-- Comunidad enlaza la cuenta de Google con el perfil, el bote y la clasificación. -->
         <activity android:name=".ui.CommunityActivity" android:exported="false" />
         <activity android:name=".ui.HistoryActivity" android:exported="false" />
         <activity android:name=".ui.GameActivity" android:exported="false" />
