@@ -1,6 +1,6 @@
 {
   "version_app": "0.3",
-  "compilacion_debug": "correcta, sin google-services.json",
+  "compilacion_debug": "Correcta tanto sin configuración como con el archivo de Firebase del proyecto.",
   "pruebas_java": [
     {
       "clase": "com.example.tragaperras.community.RankingJsonTest",
@@ -74,11 +74,32 @@
     }
   },
   "pendiente": [
-    "Crear proyecto Firebase y registrar la aplicación y sus huellas",
-    "Habilitar Google, añadir google-services.json y publicar reglas",
-    "Acceso real con Google y ejecución entre dos dispositivos",
-    "Actualización real desde producto 2 y regresión de funciones Android",
-    "Grabar vídeo y completar enlaces de entrega"
+    "Prueba simultánea desde dos dispositivos y premio de tres gemas en una partida conectada.",
+    "Pruebas adicionales de migración sobre una instalación del producto 2, conexión y funciones Android.",
+    "Grabar el vídeo de funcionamiento y completar los enlaces de entrega."
   ],
-  "limite": "Sorteo en cliente; las reglas no prueban aleatoriedad honesta de una app modificada."
+  "limite": "Sorteo en cliente; las reglas no prueban aleatoriedad honesta de una app modificada.",
+  "firebase_android": {
+    "paquete": "com.example.tragaperras",
+    "huella_sha1_debug": "Coincide con la registrada para el cliente Android.",
+    "clientes_oauth": "Android y web presentes.",
+    "compilacion": "Gradle procesó el JSON. Se verificaron los identificadores de aplicación, proyecto y cliente web en los recursos del APK.",
+    "pruebas_java_con_json": 39,
+    "acceso_real": "Acceso con Google en el emulador Android y cambio entre dos cuentas del mismo proyecto de Firebase."
+  },
+  "prueba_manual": {
+    "entorno": "Un emulador Android conectado a Cloud Firestore, alternando dos cuentas.",
+    "clasificacion": [
+      {
+        "alias": "AndreaUOC",
+        "mejor_saldo": 100
+      },
+      {
+        "alias": "SegundoJugador",
+        "mejor_saldo": 100
+      }
+    ],
+    "bote_confirmado_por_el_servidor_en_ambos_perfiles": 102,
+    "evidencia": "Memoria, apartado 6.1. Las capturas muestran el mismo importe desde dos cuentas, no una secuencia anterior y posterior a un giro."
+  }
 }

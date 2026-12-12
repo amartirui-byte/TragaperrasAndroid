@@ -24,44 +24,52 @@ npm test
 
 Las pruebas Java cubren las reglas originales, las 125 combinaciones del bote, JSON incompleto o fuera de rango y cambios de cuenta durante una carga. Las reglas se prueban con permisos, premios, saldo insuficiente, escrituras incompletas, recibos repetidos y jugadores concurrentes. También se realiza una petición REST real contra el emulador local. Las cinco pruebas SQLite verifican migraciones 1→3 y 2→3, claves e índice de recibos.
 
-No se ha probado todavía el acceso Google en un dispositivo conectado al proyecto real. Tampoco se ha ejecutado una actualización real de la app sobre una instalación del producto 2. Lint no sustituye estas pruebas y sus avisos se conservan en el registro.
+## Prueba manual con Firebase
 
-## Lista manual después de conectar Firebase
+En el emulador Android inicié sesión con Google y guardé un alias. Después de jugar en Comunidad cambié de cuenta y volví al primer perfil. Las capturas del apartado 6.1 de la memoria corresponden a estas pruebas.
 
-Marca un caso solo después de hacerlo. Anota el móvil o emulador utilizado y el resultado real.
+| Prueba | Resultado |
+| --- | --- |
+| Acceso y alias | Google permitió iniciar sesión. La app mostró los perfiles AndreaUOC y SegundoJugador. |
+| Saldo de la segunda cuenta | 100 monedas de saldo online y 100 de mejor saldo en la captura. |
+| Los diez mejores | Se mostraron los dos perfiles con un récord de 100 monedas cada uno. |
+| Bote compartido | Con las dos cuentas apareció «Confirmado por el servidor» y un bote de 102 monedas. Cambiar de cuenta no suma monedas. |
+
+La prueba permite comparar los dos perfiles en un único dispositivo. Para observar un incremento concreto conviene grabar el bote antes y después de un giro. El saldo actual puede bajar aunque el récord siga igual.
+
+## Vídeo de funcionamiento, sin narración
+
+Graba la pantalla de la aplicación. Pausa la grabación cuando el selector de Google muestre direcciones de correo y reanúdala al regresar al juego.
+
+1. Abre el juego y entra en **Comunidad**. Pulsa **Iniciar sesión con Google**.
+2. Deja visible unos segundos el alias del primer jugador, su saldo y su récord. Si es un perfil nuevo, pulsa **Guardar alias**.
+3. Desliza la pantalla hasta el bote confirmado y **Los diez mejores**. Deja que se lea la cantidad antes del giro.
+4. Pulsa **Jugar en comunidad** y realiza un giro. Deja que se vean los rodillos y el resultado. Vuelve a Comunidad para mostrar el nuevo saldo y el importe del bote.
+5. Pulsa **Cerrar sesión** y entra con el segundo jugador. Muestra su alias y su propio saldo. Pulsa **Actualizar clasificación y saldo** para que se vean ambos jugadores y el mismo bote actualizado.
+6. Haz un giro con el segundo jugador. Vuelve a la primera cuenta y muestra el bote y la clasificación. Si han salido tres gemas, deja visible el premio y el reinicio del bote.
+
+En un giro normal, el bote aumenta en una moneda. Si salen tres gemas, se paga el bote con la aportación del giro y queda a cero. No hace falta esperar a esa combinación para mostrar que los jugadores comparten el bote.
+
+## Otras pruebas posibles
+
+Estos casos sirven para ampliar la comprobación y son independientes de la grabación.
 
 | Caso | Pasos y resultado esperado | Estado |
 | --- | --- | --- |
 | Instalación sin configuración | Abrir la app sin JSON: se puede jugar localmente; Comunidad explica que falta configuración. | Pendiente en Android |
 | Actualización del producto 2 | Instalar con la misma firma, sin desinstalar. Deben conservarse saldo, historial y opciones. | Pendiente |
-| Acceso Google | Iniciar sesión, cancelar el selector, volver a acceder y cerrar sesión. | Pendiente |
-| Perfil nuevo | Guardar alias: saldo y récord iniciales de 100; no se muestra el correo en la clasificación. | Pendiente |
 | Alias | Cambiarlo y actualizar ranking. Comprobar alias corto, largo y con acentos. | Pendiente |
-| Dos cuentas | Entrar desde dos dispositivos con cuentas distintas. Ver ambos perfiles y un bote común. | Pendiente |
+| Dos dispositivos a la vez | Entrar desde dos dispositivos con cuentas distintas. Ver ambos perfiles y un bote común. | Pendiente |
 | Ranking | Conseguir puntuaciones distintas y actualizar: orden descendente; como máximo diez filas. | Pendiente |
 | Premio común | Tres gemas: premio normal 100 más bote y aportación actual; bote a cero y ganador actualizado. | Pendiente |
 | Dos giros simultáneos | Ambos dispositivos giran: ninguna aportación desaparece y no se duplica un mismo premio. | Pendiente |
 | Corte de red | Cortar Internet durante la confirmación, recuperarlo y reabrir: una sola jugada por recibo, sin doble cobro. | Pendiente |
 | Reinicio online | Recupera 100 monedas, mantiene récord e histórico y no reinicia el bote común. | Pendiente |
-| Cuentas separadas | Cerrar una cuenta y acceder con otra: no arrastra su saldo ni una respuesta antigua. | Pendiente |
 | Reapertura y rotación | Cerrar/reabrir y girar pantalla: se recuperan el saldo confirmado y la última combinación. | Pendiente |
 | Funciones del producto 2 | Probar audio/foco, captura, calendario, notificación y ubicación en una victoria online. | Pendiente |
 | Idiomas | Cambiar a inglés y revisar Comunidad, reglas, errores, ayuda y detalle. | Pendiente |
 
-## Guion del vídeo
-
-El enunciado no fija una duración. Como orientación, unos 5–7 minutos permiten mostrar lo esencial sin repetir esperas.
-
-1. Presentar brevemente que el producto 3 amplía el juego anterior y conserva las funciones del dispositivo.
-2. Entrar con Google, crear el alias y explicar el saldo online separado del local.
-3. Mostrar dos cuentas reales, sus perfiles en Firebase Authentication y la clasificación de la app.
-4. Hacer jugadas, actualizar el ranking y explicar que se compara el mejor saldo alcanzado.
-5. Mostrar que los dos dispositivos comparten el bote y cómo aumenta con los giros. Incluir una victoria de tres gemas cuando se consiga. Puede grabarse ese fragmento aparte; no hace falta mostrar todos los intentos.
-6. Enseñar la recuperación tras reabrir la app y, si es posible, el caso de pérdida de conexión.
-7. Abrir el código de `FirestoreRestApi` y `RankingRestClient`: explicar el POST, el token, Gson y la relación con el ranking visible. No mostrar tokens ni archivos privados en la grabación.
-8. Mostrar brevemente las reglas, la separación de carpetas, el inglés y una función conservada del producto 2.
-
-No añadas un premio forzado en la versión entregada ni presentes los tests del emulador como si fueran una sesión real de Google. Las pruebas automáticas pueden mostrarse como apoyo claramente identificado.
+| Cancelar el acceso | Cerrar el selector de Google sin elegir cuenta y volver a abrirlo. | Pendiente |
 
 ## Entrega
 

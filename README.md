@@ -2,7 +2,7 @@
 
 Juego de azar nativo para Android Studio, escrito en Java y XML, con SQLite y RxJava. Esta versión conserva las funciones del producto 2 y añade Google, Firebase, un top diez y un premio común. Las funciones están comentadas en español y la interfaz está separada de reglas y acceso a datos.
 
-**Estado:** código preparado y pruebas automáticas realizadas. Falta crear el proyecto Firebase, añadir su configuración y comprobar el acceso Google y el funcionamiento entre dispositivos reales. Sin configuración, se conserva el juego local y Comunidad informa de que todavía no está disponible. No se incluyen cuentas ni jugadores de demostración en la app.
+**Estado:** he probado el acceso con Google en el emulador Android conectado a Cloud Firestore. Tras alternar dos cuentas, las dos mostraron la misma clasificación y un bote de 102 monedas confirmado por el servidor. Las capturas están en la página 7 de la memoria.
 
 ## Abrir en Android Studio
 
@@ -38,7 +38,7 @@ El ranking ordena el **mejor saldo histórico por cuenta**, no el total de premi
 2. Inicia sesión con Google y guarda un alias público de 3 a 24 caracteres.
 3. Consulta saldo, récord, bote y clasificación; pulsa Jugar en comunidad.
 4. Vuelve a Comunidad para ver los cambios. El bote se escucha en directo; el ranking se recarga al entrar o al pulsar Actualizar clasificación y saldo.
-5. Para probar varias personas, utiliza dos dispositivos/emuladores con cuentas Google diferentes conectados al mismo proyecto Firebase.
+5. En un único emulador, pulsa **Cerrar sesión** y entra con otra cuenta de Google. Cambiar solo el alias mantiene la misma cuenta. Para ver el bote en directo en dos pantallas, abre la aplicación en dos dispositivos conectados al mismo proyecto.
 
 No se publica el correo en la clasificación. Firebase Authentication administra la cuenta Google; Firestore guarda el alias elegido, estadísticas y recibos. Ubicación y capturas no se envían a Firebase. Un calendario del dispositivo puede sincronizar sus eventos por su cuenta.
 
@@ -100,11 +100,11 @@ El acceso al backend y a SQLite se realiza fuera del hilo visual. Cada giro guar
 
 Las reglas exigen Google, limitan los cambios de datos y comprueban coste, símbolos, premios y aportaciones. **El sorteo se genera en el cliente:** un cliente manipulado podría elegir símbolos válidos y las reglas no detectarían esa manipulación. Es un prototipo académico de monedas virtuales; un sistema competitivo necesitaría sorteo autorizado por un servidor. No se utiliza dinero real.
 
-El despliegue puede mantenerse en Spark dentro de sus cuotas. Esta versión no necesita Cloud Functions ni Storage. La creación del proyecto y la publicación de reglas se explican en la guía; no se han realizado en una cuenta real.
+Esta copia para GitHub excluye `app/google-services.json`. Si ya tienes la app conectada a Firebase, conserva el archivo de tu instalación. En una instalación nueva, sigue la guía de configuración para utilizar Comunidad. Sin el archivo, la partida local sigue disponible.
 
 ## Verificación
 
-Los resultados se recogen en [Validacion.json](docs/producto3/Validacion.json): compilación debug, pruebas Java, pruebas de reglas con emulador Firestore y pruebas SQLite. La prueba REST usa el emulador; Google real y la ejecución visual de esta versión en móvil siguen pendientes.
+[Validacion.json](docs/producto3/Validacion.json) recoge 39 pruebas Java, 21 de Firestore en el emulador local y 5 de migración SQLite. Por separado, he comprobado en Android el acceso con Google, el cambio de cuenta, las dos posiciones de la clasificación y la lectura del bote compartido.
 
 ```powershell
 # Desde la raíz, en Windows: compila y comprueba la parte Android.
@@ -127,7 +127,7 @@ En macOS/Linux se utiliza `./gradlew` en lugar de `gradlew.bat`. Las pruebas de 
 - [Análisis de Moshi, Gson y Retrofit](docs/producto3/Analisis_Moshi_Gson_Retrofit.md).
 - [Pruebas, vídeo y Git](docs/producto3/Pruebas_y_video.md).
 
-Antes de entregar, conecta Firebase, realiza las pruebas manuales, revisa la memoria y añade los enlaces reales en `docs/producto3/entrega`. Crea la rama `producto-3` en tu repositorio; no subas el ZIP como sustituto del código fuente.
+Para entregar, graba la demostración, completa los enlaces de `docs/producto3/entrega` y sube el contenido del proyecto a la rama `producto-3` del repositorio FP JE UOC. El ZIP del aula contiene la memoria en PDF, el enlace al repositorio y el vídeo o su enlace.
 
 ## Recursos y licencias
 

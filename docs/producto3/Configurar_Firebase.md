@@ -1,6 +1,6 @@
 # Conectar el producto 3 a Firebase
 
-El proyecto Android ya contiene el acceso con Google, las consultas a Firestore, el ranking con Retrofit y las reglas de la base de datos. Falta crear el proyecto en tu cuenta y añadir su configuración. Sin ella, la app permite jugar localmente y explica que Comunidad todavía no está disponible.
+En las pruebas del producto 3 ya se registró la app, se activó Google y se publicaron las reglas de Firestore. Si utilizas esa instalación, pasa a la comprobación del apartado 6. Para una copia nueva, añade tu configuración local y registra la firma del ordenador que utilices. Esta guía describe el proceso completo desde cero.
 
 ## 1. Crear el proyecto
 
@@ -80,7 +80,7 @@ La CLI es opcional: copiar y publicar las reglas desde la consola basta. No ejec
 3. Pulsa **Iniciar sesión con Google**, elige una cuenta y escribe un alias de 3 a 24 caracteres.
 4. Pulsa **Guardar alias**. Deben aparecer 100 monedas online y el perfil en la clasificación.
 5. Pulsa **Jugar en comunidad**. Tras un giro, vuelve a Comunidad: el saldo se recupera del servidor y el bote ha recibido una moneda de su coste.
-6. Abre la misma aplicación en otro móvil/emulador, con el mismo `google-services.json` y una segunda cuenta de Google. Si compilas en otro ordenador, añade también la huella de su certificado.
+6. Pulsa **Cerrar sesión**, entra con una segunda cuenta de Google, guarda otro alias y compara la clasificación y el bote. También puedes hacerlo en otro dispositivo. Para compilar desde otro ordenador, registra su huella de firma.
 7. Guarda otro alias. Comprueba que ambas personas aparecen en el ranking y ven el mismo bote.
 8. Comprueba el caso de tres gemas cuando se produzca: se abonan 100 monedas más el bote, incluida la aportación actual; el bote queda a cero. No hay botón para forzar premios en la app entregada.
 
@@ -98,6 +98,6 @@ En Firestore verás `players`, `shared/pot` y los recibos dentro de `players/{ui
 | Ranking vacío | Guardar al menos un alias y pulsar Actualizar clasificación y saldo. |
 | La app no se actualiza sobre el producto 2 | Compilar con el certificado original. No desinstalar si quieres conservar el historial local. |
 
-## Qué queda pendiente después de configurar
+## Demostración
 
-Ejecuta los casos manuales de `Pruebas_y_video.md` con dos cuentas reales y graba el vídeo. Las pruebas del emulador de Firestore incluidas no sustituyen esa comprobación en Android ni prueban el selector real de Google.
+La secuencia de grabación y los resultados de la prueba con dos perfiles están en [Pruebas y vídeo](Pruebas_y_video.md).

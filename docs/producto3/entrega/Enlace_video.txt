@@ -1,4 +1,3 @@
 Producto 3 — Vídeo de funcionamiento
 
-Pendiente: grabar la aplicación con Firebase configurado y pegar aquí el enlace real.
-Comprobar que el enlace permite al profesorado reproducir el vídeo.
+Enlace al vídeo:
