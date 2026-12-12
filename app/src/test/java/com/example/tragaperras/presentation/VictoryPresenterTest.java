@@ -25,7 +25,7 @@ public final class VictoryPresenterTest {
         presenter.load(1, view); presenter.detach(); repository.pending.onSuccess(details(1, 100));
         assertNull(view.details);
     }
-    /** Un identificador inexistente comunica el fallo sin mostrar una victoria inventada. */
+    /** Comprueba que un identificador inexistente muestre un error. */
     @Test public void missingSpinReportsFailure() {
         FakeRepository repository = new FakeRepository(); RecordingView view = new RecordingView();
         new VictoryPresenter(repository, Schedulers.trampoline()).load(99, view);

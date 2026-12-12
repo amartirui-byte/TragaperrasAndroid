@@ -1,46 +1,62 @@
-# Tragaperras Android — Producto 2
+# Tragaperras Android — Producto 3
 
-Aplicación nativa de Android con Java, XML, SQLite y RxJava. Esta versión amplía el producto 1 con funciones multimedia y del dispositivo. El código está comentado en español y separa reglas, acceso a datos, servicios y pantallas.
+Juego de azar nativo para Android Studio, escrito en Java y XML, con SQLite y RxJava. Esta versión conserva las funciones del producto 2 y añade Google, Firebase, un top diez y un premio común. Las funciones están comentadas en español y la interfaz está separada de reglas y acceso a datos.
 
-## Abrir y ejecutar
+**Estado:** código preparado y pruebas automáticas realizadas. Falta crear el proyecto Firebase, añadir su configuración y comprobar el acceso Google y el funcionamiento entre dispositivos reales. Sin configuración, se conserva el juego local y Comunidad informa de que todavía no está disponible. No se incluyen cuentas ni jugadores de demostración en la app.
 
-1. Descomprime el proyecto y abre en Android Studio la carpeta que contiene `settings.gradle`.
-2. Utiliza Android SDK Platform 35 y Build Tools 35.0.0. En Gradle JDK selecciona **JVM 21**. Si Android Studio muestra el aviso de incompatibilidad entre Gradle 8.13 y JVM 25, pulsa **Use JVM 21**. El código de la aplicación utiliza Java 17.
-3. Sincroniza Gradle, selecciona el módulo `app` y el emulador o móvil, y pulsa Run.
-4. La aplicación se puede instalar desde Android 7 (API 24). La primera sincronización necesita Internet; el juego y su ayuda funcionan sin conexión.
+## Abrir en Android Studio
 
-Para actualizar una instalación del producto 1, utiliza Android Studio en el mismo equipo y conserva su clave de depuración. Se mantiene `com.example.tragaperras`, se aumenta `versionCode` a 2 y SQLite migra de 1 a 2 sin borrar datos. No desinstales la app ni borres sus datos si quieres conservar monedas e histórico. Si Android rechaza la instalación por una firma distinta, compila con la clave original antes de continuar.
+1. Descomprime y abre la carpeta `TragaperrasAndroid`, que contiene `settings.gradle`.
+2. Selecciona **Gradle JVM 21**. El código utiliza Java 17; Gradle Wrapper es 8.13 y Android Gradle Plugin 8.13.2.
+3. Instala Android SDK Platform **35** y Build Tools **35.0.0**. La app admite Android 7 (API 24) o posterior.
+4. Sincroniza Gradle, selecciona el módulo `app`, elige móvil/emulador y pulsa **Run**.
+5. Para conectar Comunidad, sigue [Configurar Firebase](docs/producto3/Configurar_Firebase.md). El archivo real debe ir en `app/google-services.json`.
 
-Guarda una copia de tu proyecto anterior antes de sustituir archivos. La documentación del producto 1 se conserva en `docs/producto1`. La del producto 2 está en `docs/producto2`.
+Conserva una copia del producto 2. Para actualizar la app sin perder datos, utiliza el mismo paquete y certificado de depuración de tu ordenador. No desinstales ni borres datos. `versionCode` sube a **3** y SQLite migra de las versiones 1 o 2 a la 3.
 
-## Reglas
+La primera sincronización necesita Internet. El modo local sigue funcionando sin conexión; los giros comunitarios requieren el servidor.
 
-Se empieza con 100 monedas virtuales y cada giro cuesta 10. El resultado se sortea al pulsar Girar. Parar adelanta la frenada, sin cambiar el sorteo.
+## Reglas y modalidades
 
-| Combinación | Premio bruto | Cambio real de saldo |
+Se empieza con 100 monedas virtuales. Cada giro cuesta 10. Girar sortea los símbolos y Parar adelanta la frenada sin cambiar el resultado.
+
+| Combinación | Premio normal | Cambio neto local |
 | --- | ---: | ---: |
-| Tres símbolos iguales | 100 | +90 |
+| Tres iguales | 100 | +90 |
 | Exactamente dos iguales | 10 | 0 |
-| Tres distintos | 0 | −10 |
+| Tres diferentes | 0 | −10 |
 
-Una **victoria** es una jugada con ganancia neta positiva: el trío. Una pareja recupera la apuesta. Si no quedan 10 monedas, se puede empezar otra partida. Nueva partida reinicia el saldo y conserva el histórico.
+Una victoria tiene ganancia neta positiva. Las capturas, el calendario y las notificaciones se ofrecen en esas jugadas.
 
-## Funciones del producto 2
+En **Comunidad** cada cuenta Google tiene otro saldo, separado del local. Cada giro aporta **una moneda de su coste de diez** al bote común. **Tres gemas** ganan el premio normal de 100 más el bote, incluida la aportación actual, y dejan el bote a cero. El bote inicial es 100 y solo se crea una vez. Por ejemplo, con 100 monedas y bote 100, tres gemas dejan un saldo de **291**: 100 − 10 + 100 + 101.
 
-| Función | Cómo utilizarla |
+El ranking ordena el **mejor saldo histórico por cuenta**, no el total de premios ni el número de victorias. Se piden como máximo diez perfiles. Los empates conservan el orden del servidor. Nueva partida online restablece cien monedas, conserva el récord y no reinicia el bote. El modo local y el online no transfieren monedas entre sí.
+
+## Cómo utilizar Comunidad
+
+1. Entra desde el botón de bienvenida o el menú.
+2. Inicia sesión con Google y guarda un alias público de 3 a 24 caracteres.
+3. Consulta saldo, récord, bote y clasificación; pulsa Jugar en comunidad.
+4. Vuelve a Comunidad para ver los cambios. El bote se escucha en directo; el ranking se recarga al entrar o al pulsar Actualizar clasificación y saldo.
+5. Para probar varias personas, utiliza dos dispositivos/emuladores con cuentas Google diferentes conectados al mismo proyecto Firebase.
+
+No se publica el correo en la clasificación. Firebase Authentication administra la cuenta Google; Firestore guarda el alias elegido, estadísticas y recibos. Ubicación y capturas no se envían a Firebase. Un calendario del dispositivo puede sincronizar sus eventos por su cuenta.
+
+## Qué se conserva del producto 2
+
+| Función | Acceso |
 | --- | --- |
-| Música | Interruptor en Ajustes o botón en la partida. Incluye una melodía; permite elegir audio del dispositivo. |
-| Efectos | Interruptor propio para el giro, la parada de cada rodillo y la victoria. |
-| Foco de audio | Pausa durante pérdidas de foco y al salir de la app. Reanuda al recuperar foco transitorio o volver a la aplicación. |
-| Capturas | Tras un trío, Ver victoria y guardarla → Guardar captura. Se puede elegir galería o carpeta y nombre con el selector de Android. |
-| Calendario | En el detalle de una victoria, elegir calendario y guardar. Usa la fecha y hora del giro, con duración mínima del evento de un minuto. |
-| Notificaciones | Se ofrecen al conseguir la primera victoria; también se activan en Ajustes. Al tocar el aviso se abre esa jugada con su duración. |
-| Ubicación | Activar Guardar ubicación de las jugadas en Ajustes. Se solicita una posición al girar y se guarda en SQLite. |
-| Ayuda | Menú → Ayuda. WebView local en español o inglés. |
-| Idiomas | Menú → Ajustes → Idioma. Automático, español o inglés. |
-| Histórico | Tocar una fila abre su detalle, con duración y ubicación cuando existen. |
+| Música activable y audio del dispositivo | Ajustes y botón de música en la partida. |
+| Efectos y animación de tres rodillos | Girar y Parar; Canvas y servicio de audio. |
+| Gestión de llamada/alarma | Foco de audio y ciclo de vida de la aplicación. |
+| Captura de victoria | Detalle de la victoria → galería o selector de carpeta. |
+| Calendario | Detalle de la victoria → seleccionar calendario y guardar. |
+| Notificación | Aviso de victoria que abre su detalle, con permiso cuando corresponde. |
+| Ubicación | Activación opcional en Ajustes; guardado local en SQLite. |
+| Ayuda WebView | Menú → Ayuda, disponible sin Internet. |
+| Español e inglés | Ajustes → Idioma; incluye los nuevos textos de Comunidad. |
 
-Las jugadas antiguas o interrumpidas pueden no tener duración. La duración corresponde al tiempo de la animación y no influye en el premio. Las coordenadas pueden tardar hasta 12 segundos; pulsa Actualizar datos para consultarlas de nuevo.
+El histórico distingue jugadas locales y comunitarias. Al entrar en otra instalación se recuperan el saldo online y el último giro; no se descarga todo el historial remoto. Los giros interrumpidos pueden no tener duración registrada. Los permisos siguen solicitándose al usar cada función.
 
 ## Melodías para probar la selección de audio
 
@@ -58,76 +74,70 @@ Estos audios se incluyen como recursos de la documentación. La música que suen
 
 Los pasos completos, las fuentes y las condiciones de uso están en [Melodías y licencias](docs/producto2/Melodias_y_licencias.md). La reproducción de cada archivo en Android está pendiente de comprobación.
 
-## Permisos y compatibilidad
-
-| Permiso | Cuándo se solicita | Si no se concede |
-| --- | --- | --- |
-| Ubicación aproximada o precisa | Al activar su opción en Ajustes. | Se juega sin guardar coordenadas. |
-| Leer y escribir calendario | Al guardar una victoria. | No se añade el evento; la victoria sigue en SQLite. |
-| Notificaciones desde Android 13 | Primera victoria o Ajustes. | El resultado continúa disponible dentro de la app. |
-| Almacenamiento hasta Android 9 | Al guardar en la galería. | Se puede usar Elegir carpeta y nombre. |
-
-La selección de audio y el guardado mediante el selector utilizan permisos sobre una URI concreta. No se solicita acceso a toda la biblioteca ni ubicación en segundo plano. Debe existir un calendario escribible para guardar eventos. La función de galería de Android 10 o posterior usa MediaStore sin un permiso general de almacenamiento.
-
-## Organización del código
+## Organización
 
 | Carpeta | Responsabilidad |
 | --- | --- |
-| `domain` | Reglas y objetos Java independientes de Android; contratos de repositorios. |
-| `data` | SQLite, migración y consultas mediante RxJava. |
-| `presentation` | Coordina datos y estado visual mediante interfaces de vista. |
-| `ui` | Activities, enlaces con XML, Canvas, permisos y selectores nativos. |
-| `audio` | Servicio enlazado, foco, MediaPlayer, SoundPool y ciclo de vida. |
-| `device` | Adaptadores de calendario, ubicación, capturas y notificaciones. |
-| `settings` | Preferencias y cambio de idioma. |
-| `res/layout` | Diseños de las pantallas. |
-| `res/values` y `res/values-en` | Textos y traducción inglesa. |
-| `res/raw` | Melodía oficial y efectos originales en WAV. |
-| `assets/help` | Ayuda HTML bilingüe y sin conexión. |
-| `src/test` | Pruebas unitarias de reglas y presentadores. |
+| `domain` | Reglas, modelos Java y contratos de datos. |
+| `community` | Google, Firestore, Retrofit, Gson y recuperación de operaciones. |
+| `data` | SQLite y migraciones mediante RxJava. |
+| `presentation` | Estado y acciones de pantallas, con interfaces de vista. |
+| `ui` | Activities, rodillos, navegación y selectores Android. |
+| `audio`, `device`, `settings` | Servicios y funciones del producto 2. |
+| `res/layout`, `res/values`, `res/values-en` | Diseños, textos y traducciones. |
+| `assets/help` | Ayuda HTML local. |
+| `firebase` | Reglas y pruebas del backend; no se empaqueta en el APK. |
+| `tools` | Comprobación del SQL de migración. |
+| `docs` | Documentación de los tres productos; no modifica el juego. |
 
-Consulta `docs/producto2/Clases_y_flujos.md` para ver las nuevas clases y sus relaciones.
+Las responsabilidades de cada clase se explican en [Clases y flujos](docs/producto3/Clases_y_flujos.md). Las memorias anteriores se conservan como documentación de sus versiones.
 
-## Concurrencia y datos
+## Firebase, REST y concurrencia
 
-- SQLite utiliza un único ejecutor que serializa consultas y transacciones, mediante RxJava.
-- `AudioService` utiliza un `HandlerThread` y `prepareAsync`; una Activity no prepara audio por su cuenta. Es un servicio enlazado que se libera al salir.
-- Capturas y calendario comparten dos hilos de trabajo. La captura de la vista se realiza en el hilo visual; la compresión y la escritura, en segundo plano.
-- La ubicación es puntual, con cancelación y límite de tiempo; puede reutilizar una medida de menos de 30 segundos.
-- La pérdida permanente del foco detiene el audio hasta una nueva interacción o regreso. La app no intenta quitarle el foco continuamente a otra aplicación.
-- La migración añade columnas opcionales a `spins`; no elimina ni recrea las tablas del producto 1.
+Se utiliza **Cloud Firestore**, junto con Firebase Auth y Credential Manager. El top diez ejecuta realmente una llamada **Retrofit** a `documents:runQuery`; **Gson** convierte el JSON tipado. La comparación con Moshi está en [Análisis de bibliotecas](docs/producto3/Analisis_Moshi_Gson_Retrofit.md).
+
+El acceso al backend y a SQLite se realiza fuera del hilo visual. Cada giro guarda un UUID y símbolos antes de enviarse. Firestore confirma perfil, bote y recibo en una transacción. Después se importa el recibo en SQLite mediante un índice único. Si se pierde la respuesta o se cierra la pantalla, se recupera el mismo identificador; no se cobra una segunda apuesta. Los cambios de cuenta cancelan las respuestas visuales anteriores.
+
+Las reglas exigen Google, limitan los cambios de datos y comprueban coste, símbolos, premios y aportaciones. **El sorteo se genera en el cliente:** un cliente manipulado podría elegir símbolos válidos y las reglas no detectarían esa manipulación. Es un prototipo académico de monedas virtuales; un sistema competitivo necesitaría sorteo autorizado por un servidor. No se utiliza dinero real.
+
+El despliegue puede mantenerse en Spark dentro de sus cuotas. Esta versión no necesita Cloud Functions ni Storage. La creación del proyecto y la publicación de reglas se explican en la guía; no se han realizado en una cuenta real.
 
 ## Verificación
 
-Comprobación automática disponible: compilación de depuración correcta, 18 pruebas unitarias superadas y análisis Android Lint con 0 errores y 36 avisos. Los avisos se refieren principalmente a plurales, compatibilidad de versiones y fondos superpuestos. Las pruebas de las funciones del dispositivo siguen pendientes.
+Los resultados se recogen en [Validacion.json](docs/producto3/Validacion.json): compilación debug, pruebas Java, pruebas de reglas con emulador Firestore y pruebas SQLite. La prueba REST usa el emulador; Google real y la ejecución visual de esta versión en móvil siguen pendientes.
 
-Pruebas que requieren Android: audio real, llamadas/alarma, permisos, selección de archivos, MediaStore, calendario, notificaciones, GPS, recreación de pantallas y actualización de una instalación anterior. El registro de comprobaciones está en `docs/producto2/Pruebas_y_video.md`. El registro se completará después de ejecutar cada caso.
-
-```bash
-# Compila, ejecuta las pruebas unitarias y analiza problemas de Android.
-./gradlew testDebugUnitTest assembleDebug lintDebug
+```powershell
+# Desde la raíz, en Windows: compila y comprueba la parte Android.
+.\gradlew.bat testDebugUnitTest assembleDebug lintDebug
+# Comprueba los SQL si tienes Python instalado.
+python tools/check_sqlite_migration.py
+# Desde firebase/: prueba las reglas localmente, sin proyecto real.
+npm ci
+npm test
 ```
 
-En Windows se utiliza `gradlew.bat` en lugar de `./gradlew`.
+En macOS/Linux se utiliza `./gradlew` en lugar de `gradlew.bat`. Las pruebas de Firestore necesitan Node.js 22 o posterior y Java 21; no son necesarios para abrir la app en Android Studio. El [registro de pruebas y guion de vídeo](docs/producto3/Pruebas_y_video.md) diferencia lo verificado de lo pendiente.
 
-## Entrega
+## Documentación y entrega
 
-La memoria editable y su PDF están en `docs/producto2`. Antes de entregar, revisa el texto y la autoevaluación, completa las pruebas en tu dispositivo y añade los enlaces reales de GitHub y del vídeo. Los archivos de enlaces pendientes están en `docs/producto2/entrega`.
+- [Memoria editable](docs/producto3/Memoria_Producto3.docx) y [PDF](docs/producto3/Memoria_Producto3.pdf).
+- [Requisitos y estado](docs/producto3/Requisitos.md).
+- [Configuración de Firebase](docs/producto3/Configurar_Firebase.md).
+- [Clases y flujos](docs/producto3/Clases_y_flujos.md) y [diagrama de clases](docs/producto3/Arquitectura.mmd).
+- [Análisis de Moshi, Gson y Retrofit](docs/producto3/Analisis_Moshi_Gson_Retrofit.md).
+- [Pruebas, vídeo y Git](docs/producto3/Pruebas_y_video.md).
 
-El repositorio debe incluir el proyecto de Android Studio. El ZIP del aula contendrá la memoria, el enlace al repositorio indicado por el aula y el vídeo o su enlace. El enunciado no exige Firebase ni funciones multijugador en este producto.
+Antes de entregar, conecta Firebase, realiza las pruebas manuales, revisa la memoria y añade los enlaces reales en `docs/producto3/entrega`. Crea la rama `producto-3` en tu repositorio; no subas el ZIP como sustituto del código fuente.
 
 ## Recursos y licencias
 
-La melodía oficial y los efectos de `res/raw` se han sintetizado para este proyecto. Las tres melodías externas se encuentran en `docs/producto2/audio/` y se acompañan de sus créditos y licencia CC0. Los dibujos son recursos vectoriales del juego. Se conserva `GRADLE-LICENSE.txt`, correspondiente al Gradle Wrapper.
+Se mantienen las melodías externas con sus créditos CC0, la melodía y efectos sintetizados del proyecto, los recursos vectoriales y `GRADLE-LICENSE.txt`. Las bibliotecas conservan sus licencias propias. Consulta las fuentes adicionales en la memoria y en el análisis de bibliotecas.
 
-- [Foco de audio](https://developer.android.com/media/optimize/audio-focus)
-- [Servicios enlazados](https://developer.android.com/develop/background-work/services/bound-services)
-- [Calendario](https://developer.android.com/identity/providers/calendar-provider)
-- [Imágenes y MediaStore](https://developer.android.com/training/data-storage/shared/media)
-- [Selector de documentos](https://developer.android.com/training/data-storage/shared/documents-files)
-- [Idiomas de la aplicación](https://developer.android.com/guide/topics/resources/app-languages)
-- [Contenido local en WebView](https://developer.android.com/develop/ui/views/layout/webapps/load-local-content)
-- [LocationManager](https://developer.android.com/reference/android/location/LocationManager)
-- [RxJava](https://github.com/ReactiveX/RxJava) y [RxAndroid](https://github.com/ReactiveX/RxAndroid)
+- [Firebase Google en Android](https://firebase.google.com/docs/auth/android/google-signin)
+- [Transacciones de Firestore](https://firebase.google.com/docs/firestore/manage-data/transactions)
+- [Reglas de Firestore](https://firebase.google.com/docs/firestore/security/rules-conditions)
+- [Firestore REST](https://firebase.google.com/docs/firestore/use-rest-api)
+- [Pruebas de reglas](https://firebase.google.com/docs/rules/unit-tests)
+- [Retrofit](https://github.com/square/retrofit), [Gson](https://github.com/google/gson) y [Moshi](https://github.com/square/moshi)
 
-Versión de la aplicación: 0.2.
+Versión de la aplicación: **0.3**.

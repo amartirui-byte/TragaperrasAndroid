@@ -8,7 +8,7 @@ import android.os.Build;
 import android.os.LocaleList;
 import java.util.Locale;
 
-/** Resuelve el idioma del móvil y la elección manual sin mezclar traducciones con la lógica. */
+/** Aplica el idioma del dispositivo o el que se haya elegido en Ajustes. */
 public final class AppLanguages {
     /** Clase de utilidades: no necesita instancias. */
     private AppLanguages() { }

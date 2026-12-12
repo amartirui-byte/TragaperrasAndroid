@@ -18,8 +18,9 @@ import com.example.tragaperras.domain.*;
 import com.example.tragaperras.presentation.GamePresenter;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 
-/** Pantalla de juego: solo dibuja, anima y comunica eventos al presentador. */
+/** Conecta la pantalla de juego con el presentador, las animaciones y las funciones del dispositivo. */
 public final class GameActivity extends BaseActivity implements GamePresenter.View {
+    public static final String EXTRA_COMMUNITY = "community_game";
     private GamePresenter presenter;
     private final ReelView[] reels = new ReelView[3];
     private final Handler animationClock = new Handler(Looper.getMainLooper());
@@ -32,7 +33,9 @@ public final class GameActivity extends BaseActivity implements GamePresenter.Vi
     /** Localiza las vistas del XML y conecta los botones a su comportamiento. */
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState); setContentView(R.layout.activity_game); configureScreen(R.string.app_name);
-        presenter = new GamePresenter(repository(), AndroidSchedulers.mainThread());
+        boolean online = getIntent().getBooleanExtra(EXTRA_COMMUNITY, false);
+        if (online) setTitle(R.string.community_game_title);
+        presenter = new GamePresenter(online ? app().communityGame() : repository(), AndroidSchedulers.mainThread());
         reels[0] = findViewById(R.id.reel_one); reels[1] = findViewById(R.id.reel_two); reels[2] = findViewById(R.id.reel_three);
         balance = findViewById(R.id.game_coins); message = findViewById(R.id.result_message);
         spinButton = findViewById(R.id.spin_button); stopButton = findViewById(R.id.stop_button); leaveButton = findViewById(R.id.leave_button);
@@ -105,6 +108,7 @@ public final class GameActivity extends BaseActivity implements GamePresenter.Vi
         balance.setText(getString(R.string.coins_amount, result.balanceAfter));
         String net = result.netChange() > 0 ? "+" + result.netChange() : Integer.toString(result.netChange());
         message.setText(getString(R.string.result_message, result.prize, net)
+                + (result.communityBonus > 0 ? "\n" + getString(R.string.community_bonus, result.communityBonus) : "")
                 + (result.balanceAfter < GameRules.SPIN_COST ? "\n" + getString(R.string.no_coins) : ""));
         boolean victory = result.netChange() > 0;
         app().audio().finishReels(victory);
@@ -114,7 +118,7 @@ public final class GameActivity extends BaseActivity implements GamePresenter.Vi
         if (victory) askNotificationPermission();
     }
 
-    /** Ofrece el permiso al obtener la primera victoria; una denegación no se solicita en cada giro. */
+    /** Solicita permiso para notificar la primera victoria y recuerda la respuesta. */
     private void askNotificationPermission() {
         if (Build.VERSION.SDK_INT < 33 || app().settings().notificationAsked() || !app().settings().notificationsEnabled()
                 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return;

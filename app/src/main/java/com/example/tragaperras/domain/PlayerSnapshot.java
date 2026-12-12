@@ -1,6 +1,6 @@
 package com.example.tragaperras.domain;
 
-/** Copia del estado persistido del jugador, sin referencias a Android. */
+/** Agrupa el saldo y la sesión que se han recuperado de la base de datos. */
 public final class PlayerSnapshot {
     public final int coins;
     public final long sessionId;

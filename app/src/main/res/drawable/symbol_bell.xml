@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Dibujo vectorial propio y provisional: campana. -->
+<!-- Símbolo vectorial del juego: campana. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="96dp" android:height="96dp" android:viewportWidth="96" android:viewportHeight="96">
     <path android:pathData="M38,77 A10,10 0,1 0,58 77" android:fillColor="#B77720" />
     <path android:pathData="M43,18 A5,5 0,1 0,53 18 A5,5 0,1 0,43 18" android:fillColor="#CF942A" />

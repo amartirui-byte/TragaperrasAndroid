@@ -1,6 +1,6 @@
 package com.example.tragaperras.domain;
 
-/** Posición inmutable. No depende del GPS, de permisos ni de clases Android. */
+/** Agrupa las coordenadas, la precisión y la fecha de una ubicación; sus valores no cambian. */
 public final class GeoPoint {
     public final double latitude, longitude;
     public final float accuracyMeters;

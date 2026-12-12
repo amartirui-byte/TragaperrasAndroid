@@ -1,0 +1,155 @@
+%% Diagrama editable de las clases y relaciones principales de la versión 0.1.
+classDiagram
+direction TB
+class SlotApplication {
+  -GameRepository repository
+  +onCreate()
+  +repository() GameRepository
+}
+class GameRepository {
+  <<interface>>
+  +loadHome() Single~HomeData~
+  +loadPlayer() Single~PlayerSnapshot~
+  +startNewSession() Single~PlayerSnapshot~
+  +playSpin() Single~SpinResult~
+  +loadHistory() Single~List~
+}
+class SqliteGameRepository {
+  -GameDatabase helper
+  -GameRules rules
+  -Scheduler databaseScheduler
+  +playSpin() Single~SpinResult~
+  -inBackground(operation) Single
+}
+class GameDatabase {
+  +onConfigure(db)
+  +onCreate(db)
+  +onUpgrade(db, oldVersion, newVersion)
+}
+class GameRules {
+  +INITIAL_COINS int
+  +SPIN_COST int
+  +drawSymbols(random) int[]
+  +calculatePrize(symbols) int
+  +calculateFinalBalance(coins, symbols) int
+}
+class SpinResult {
+  +id long
+  +sessionId long
+  +playedAt long
+  +cost int
+  +prize int
+  +balanceBefore int
+  +balanceAfter int
+  +getSymbols() int[]
+  +netChange() int
+}
+class PlayerSnapshot {
+  +coins int
+  +sessionId long
+  +lastSpin SpinResult
+  +hasSession() boolean
+}
+class HomeData {
+  +player PlayerSnapshot
+  +bestSpins List~SpinResult~
+}
+class BaseActivity {
+  <<abstract>>
+  #configureScreen(title)
+  #repository() GameRepository
+  +showError(error)
+}
+class MainActivity
+class GameActivity {
+  -reels ReelView[]
+  +startReels(result)
+  +stopReels(symbols)
+  +showResult(result)
+}
+class HistoryActivity
+class HomePresenter {
+  +attach(view)
+  +continueGame()
+  +newGame()
+  +detach()
+}
+class GamePresenter {
+  +attach(view)
+  +spin()
+  +stop()
+  +animationFinished()
+  +detach()
+}
+class HistoryPresenter {
+  +attach(view)
+  +detach()
+}
+class HomeView {
+  <<interface>>
+  +showHome(data)
+  +openGame()
+}
+class GameView {
+  <<interface>>
+  +startReels(result)
+  +stopReels(symbols)
+  +showResult(result)
+}
+class HistoryView {
+  <<interface>>
+  +showHistory(results)
+}
+class ReelView {
+  +startSpinning()
+  +stopAt(symbol, duration, onFinished)
+  +setSymbol(symbol)
+  +cancelAnimation()
+}
+class SpinAdapter {
+  +getView(position, recycled, parent)
+  +summary(context, spin) String
+}
+class SymbolArt {
+  +DRAWABLES int[]
+  +describe(context, symbols) String
+}
+SlotApplication --> GameRepository : conserva
+SlotApplication ..> SqliteGameRepository : crea
+SqliteGameRepository ..|> GameRepository
+SqliteGameRepository --> GameDatabase
+SqliteGameRepository --> GameRules
+GameDatabase --|> SQLiteOpenHelper
+GameRepository ..> HomeData
+GameRepository ..> PlayerSnapshot
+GameRepository ..> SpinResult
+HomeData --> PlayerSnapshot
+HomeData --> "0..*" SpinResult : mejores
+PlayerSnapshot --> "0..1" SpinResult : última jugada
+BaseActivity <|-- MainActivity
+BaseActivity <|-- GameActivity
+BaseActivity <|-- HistoryActivity
+BaseActivity ..> SlotApplication
+MainActivity --> HomePresenter
+GameActivity --> GamePresenter
+HistoryActivity --> HistoryPresenter
+HomePresenter --> GameRepository
+GamePresenter --> GameRepository
+HistoryPresenter --> GameRepository
+MainActivity ..|> HomeView
+GameActivity ..|> GameView
+HistoryActivity ..|> HistoryView
+HomePresenter --> HomeView
+GamePresenter --> GameView
+HistoryPresenter ..> HistoryView
+GameActivity --> "3" ReelView
+ReelView --|> View
+ReelView ..> SymbolArt
+MainActivity ..> SpinAdapter
+HistoryActivity --> SpinAdapter
+SpinAdapter --|> BaseAdapter
+SpinAdapter ..> SymbolArt
+SpinAdapter --> "0..*" SpinResult
+note for HomeView "Nombre real: HomePresenter.View"
+note for GameView "Nombre real: GamePresenter.View"
+note for HistoryView "Nombre real: HistoryPresenter.View"

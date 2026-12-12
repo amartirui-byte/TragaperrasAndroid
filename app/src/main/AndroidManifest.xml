@@ -1,18 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Producto 2: amplía el juego de tres rodillos del producto 1.
+    Producto 3: conserva el juego local y añade una comunidad con Firebase.
     Se conservan las reglas: 100 monedas iniciales, 10 por giro, 10 de premio
     por pareja y 100 por trío. Monedas e histórico siguen guardándose en SQLite.
 
-    Esta versión añade música seleccionable, sonidos, capturas de las victorias,
+    Se mantienen la música seleccionable, sonidos, capturas de las victorias,
     calendario, notificaciones, ubicación opcional, ayuda local y español/inglés.
     El servicio de audio usa su propio hilo. SQLite, capturas y calendario se
-    procesan fuera de la interfaz. La ayuda y el juego funcionan sin Internet.
+    procesan fuera de la interfaz. La ayuda y el juego local funcionan sin Internet.
+
+    La comunidad utiliza una cuenta de Google, un saldo separado, un top diez
+    consultado mediante Retrofit y un bote compartido. Firestore confirma juntos
+    saldo, premio y recibo de cada giro. La comunidad sí necesita conexión.
 
     Los permisos se solicitan al utilizar cada función. Si se deniegan, se puede
     seguir jugando. La actualización de SQLite conserva los datos del producto 1.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Firebase y Retrofit se comunican con el backend por HTTPS. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- Ubicación puntual al girar, solo si se activa en Ajustes. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
@@ -21,7 +27,7 @@
     <uses-permission android:name="android.permission.WRITE_CALENDAR" />
     <!-- Desde Android 13 los avisos de victoria necesitan consentimiento. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Solo los Android antiguos necesitan este permiso para escribir en la galería. -->
+    <!-- Permiso de escritura en la galería para Android 9 y versiones anteriores. -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
     <!-- El GPS es opcional: también se puede jugar en dispositivos sin él. -->
     <uses-feature android:name="android.hardware.location" android:required="false" />
@@ -29,7 +35,7 @@
     <uses-feature android:name="android.hardware.location.network" android:required="false" />
     <application android:name=".SlotApplication" android:allowBackup="false"
         android:label="@string/app_name" android:icon="@drawable/ic_app"
-        android:supportsRtl="true" android:theme="@style/AppTheme"
+        android:supportsRtl="true" android:theme="@style/AppTheme" android:usesCleartextTraffic="false"
         android:localeConfig="@xml/locales_config" android:enableOnBackInvokedCallback="false">
         <!-- Servicio enlazado a la app: se libera al salir y no acepta conexiones externas. -->
         <service android:name=".audio.AudioService" android:exported="false" />
@@ -37,6 +43,7 @@
         <activity android:name=".ui.VictoryActivity" android:exported="false" android:parentActivityName=".ui.MainActivity" />
         <activity android:name=".ui.SettingsActivity" android:exported="false" />
         <activity android:name=".ui.HelpActivity" android:exported="false" />
+        <activity android:name=".ui.CommunityActivity" android:exported="false" />
         <activity android:name=".ui.HistoryActivity" android:exported="false" />
         <activity android:name=".ui.GameActivity" android:exported="false" />
         <!-- Bienvenida y punto de entrada al tocar el icono de la aplicación. -->

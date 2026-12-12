@@ -20,13 +20,13 @@ public final class SqliteGameRepository implements GameRepository, GameExtrasRep
     private final GameDatabase helper;
     private final GameRules rules = new GameRules();
     private final Random random = new Random();
-    // Un único hilo de datos serializa lecturas y escrituras sin bloquear la pantalla.
+    // Las lecturas y escrituras se realizan por orden en un único hilo.
     private final Scheduler databaseScheduler = Schedulers.from(Executors.newSingleThreadExecutor());
 
     /** Recibe solo el contexto de aplicación para no retener ninguna pantalla. */
     public SqliteGameRepository(Context context) { helper = new GameDatabase(context.getApplicationContext()); }
 
-    /** Envuelve una operación de datos y fija su ejecución fuera del hilo principal. */
+    /** Ejecuta una operación de datos en segundo plano mediante RxJava. */
     private <T> Single<T> inBackground(Callable<T> operation) {
         return Single.fromCallable(operation).subscribeOn(databaseScheduler);
     }
@@ -36,7 +36,7 @@ public final class SqliteGameRepository implements GameRepository, GameExtrasRep
         return inBackground(() -> {
             SQLiteDatabase db = helper.getReadableDatabase();
             return new HomeData(readPlayer(db), readSpins(db,
-                    "SELECT * FROM spins ORDER BY (prize-cost) DESC, id DESC LIMIT 3", null));
+                    "SELECT * FROM spins WHERE community_uid IS NULL ORDER BY (prize-cost) DESC, id DESC LIMIT 3", null));
         });
     }
 
@@ -67,7 +67,7 @@ public final class SqliteGameRepository implements GameRepository, GameExtrasRep
         });
     }
 
-    /** Guarda resultado y saldo juntos antes de la animación para resistir un cierre de la app. */
+    /** Guarda el resultado y el saldo en la misma transacción antes de iniciar la animación. */
     @Override public Single<SpinResult> playSpin() {
         return inBackground(() -> {
             SQLiteDatabase db = helper.getWritableDatabase();
@@ -93,10 +93,59 @@ public final class SqliteGameRepository implements GameRepository, GameExtrasRep
         });
     }
 
-    /** Devuelve el histórico completo sin ejecutar consultas desde una Activity. */
+    /** Lee todas las jugadas del histórico en segundo plano. */
     @Override public Single<List<SpinResult>> loadHistory() {
         return inBackground(() -> readSpins(helper.getReadableDatabase(),
                 "SELECT * FROM spins ORDER BY id DESC", null));
+    }
+
+    /** Importa el recibo una sola vez; una respuesta repetida no duplica el histórico ni los premios. */
+    public Single<SpinResult> importCommunitySpin(CommunitySpin spin) {
+        return inBackground(() -> {
+            SQLiteDatabase db = helper.getWritableDatabase(); db.beginTransaction();
+            try {
+                String[] identity = {spin.uid, spin.operationId};
+                List<SpinResult> existing = readSpins(db,
+                        "SELECT * FROM spins WHERE community_uid=? AND community_operation=?", identity);
+                if (!existing.isEmpty()) { db.setTransactionSuccessful(); return existing.get(0); }
+                long session = communitySession(db, spin.uid, spin.session);
+                int[] symbols = spin.getSymbols(); ContentValues values = new ContentValues();
+                values.put("session_id", session); values.put("played_at", spin.playedAt);
+                values.put("s0", symbols[0]); values.put("s1", symbols[1]); values.put("s2", symbols[2]);
+                values.put("cost", GameRules.SPIN_COST); values.put("prize", spin.basePrize + spin.bonus);
+                values.put("balance_before", spin.before); values.put("balance_after", spin.after);
+                values.put("community_uid", spin.uid); values.put("community_operation", spin.operationId);
+                values.put("community_bonus", spin.bonus); long id = db.insertOrThrow("spins", null, values);
+                db.setTransactionSuccessful();
+                return new SpinResult(id, session, spin.playedAt, symbols, GameRules.SPIN_COST,
+                        spin.basePrize + spin.bonus, spin.before, spin.after, spin.uid, spin.bonus);
+            } finally { db.endTransaction(); }
+        });
+    }
+
+    /** Usa el saldo confirmado de Firebase y mantiene separadas ambas modalidades. */
+    public Single<PlayerSnapshot> communitySnapshot(CommunityPlayer player) {
+        return inBackground(() -> {
+            SQLiteDatabase db = helper.getWritableDatabase(); db.beginTransaction();
+            try {
+                long session = communitySession(db, player.uid, player.session);
+                List<SpinResult> last = readSpins(db,
+                        "SELECT * FROM spins WHERE community_uid=? AND community_operation=?",
+                        new String[]{player.uid, player.lastSpinId});
+                db.setTransactionSuccessful();
+                return new PlayerSnapshot(player.coins, session, last.isEmpty() ? null : last.get(0));
+            } finally { db.endTransaction(); }
+        });
+    }
+
+    /** Crea la correspondencia entre una sesión remota y su identificador local dentro de una transacción. */
+    private long communitySession(SQLiteDatabase db, String uid, int remoteSession) {
+        try (Cursor cursor = db.rawQuery("SELECT local_session FROM community_sessions WHERE uid=? AND remote_session=?",
+                new String[]{uid, Integer.toString(remoteSession)})) { if (cursor.moveToFirst()) return cursor.getLong(0); }
+        ContentValues session = new ContentValues(); session.put("started_at", System.currentTimeMillis());
+        session.put("initial_coins", GameRules.INITIAL_COINS); long id = db.insertOrThrow("sessions", null, session);
+        ContentValues mapping = new ContentValues(); mapping.put("uid", uid); mapping.put("remote_session", remoteSession);
+        mapping.put("local_session", id); db.insertOrThrow("community_sessions", null, mapping); return id;
     }
 
     /** Consulta el detalle en el mismo hilo que el resto de operaciones SQLite. */
@@ -104,7 +153,7 @@ public final class SqliteGameRepository implements GameRepository, GameExtrasRep
         return inBackground(() -> readDetails(helper.getReadableDatabase(), spinId));
     }
 
-    /** COALESCE conserva la primera duración si se recibe una repetición del callback. */
+    /** Conserva la primera duración guardada aunque se confirme el giro más de una vez. */
     @Override public Single<SpinDetails> completeSpin(long spinId, long durationMs) {
         return inBackground(() -> {
             if (durationMs < 0) throw new IllegalArgumentException("Duración no válida");
@@ -115,7 +164,7 @@ public final class SqliteGameRepository implements GameRepository, GameExtrasRep
         });
     }
 
-    /** La ausencia de permiso o de señal deja estas columnas nulas; no inventa coordenadas. */
+    /** Guarda las coordenadas, la precisión y el momento en que se obtuvo la ubicación. */
     @Override public Completable saveLocation(long spinId, GeoPoint point) {
         return inBackground(() -> {
             ContentValues values = new ContentValues();
@@ -149,7 +198,7 @@ public final class SqliteGameRepository implements GameRepository, GameExtrasRep
         }
     }
 
-    /** Traduce columnas opcionales de la versión 2 y conserva los resultados del producto 1. */
+    /** Lee los datos de una jugada y comprueba qué campos opcionales están disponibles. */
     private SpinDetails readDetails(SQLiteDatabase db, long spinId) {
         try (Cursor c = db.rawQuery("SELECT * FROM spins WHERE id=?", new String[]{Long.toString(spinId)})) {
             if (!c.moveToFirst()) throw new IllegalArgumentException("La jugada no existe");
@@ -196,7 +245,7 @@ public final class SqliteGameRepository implements GameRepository, GameExtrasRep
         return results;
     }
 
-    /** Convierte las columnas SQL en un objeto del dominio sin incluir código visual. */
+    /** Convierte una fila de SQLite en un resultado de jugada. */
     private SpinResult readSpin(Cursor cursor) {
         return new SpinResult(cursor.getLong(cursor.getColumnIndexOrThrow("id")),
                 cursor.getLong(cursor.getColumnIndexOrThrow("session_id")),
@@ -207,6 +256,8 @@ public final class SqliteGameRepository implements GameRepository, GameExtrasRep
                 cursor.getInt(cursor.getColumnIndexOrThrow("cost")),
                 cursor.getInt(cursor.getColumnIndexOrThrow("prize")),
                 cursor.getInt(cursor.getColumnIndexOrThrow("balance_before")),
-                cursor.getInt(cursor.getColumnIndexOrThrow("balance_after")));
+                cursor.getInt(cursor.getColumnIndexOrThrow("balance_after")),
+                cursor.getString(cursor.getColumnIndexOrThrow("community_uid")),
+                cursor.getInt(cursor.getColumnIndexOrThrow("community_bonus")));
     }
 }

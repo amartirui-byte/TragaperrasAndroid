@@ -77,7 +77,7 @@ public final class SettingsActivity extends BaseActivity {
                 : language.equals("en") ? R.string.language_english : R.string.language_system);
         rendering = false;
     }
-    /** El selector entrega acceso solamente al audio elegido, sin leer toda la biblioteca. */
+    /** Abre el selector de Android para elegir un archivo de audio. */
     private void chooseMusic() {
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("audio/*").addCategory(Intent.CATEGORY_OPENABLE);
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
@@ -134,6 +134,6 @@ public final class SettingsActivity extends BaseActivity {
         if (!allowed) Toast.makeText(this, R.string.permission_denied, Toast.LENGTH_LONG).show();
         render();
     }
-    /** Evita entregar consultas pendientes a una pantalla destruida. */
+    /** Cancela las suscripciones al cerrar la pantalla. */
     @Override protected void onDestroy() { subscriptions.clear(); super.onDestroy(); }
 }

@@ -1,0 +1,55 @@
+{
+  "fecha": "2026-11-28",
+  "version_app": "0.2",
+  "compilacion_debug": "correcta",
+  "pruebas_unitarias": [
+    {
+      "clase": "com.example.tragaperras.presentation.GamePresenterTest",
+      "pruebas": 6,
+      "fallos": 0,
+      "errores": 0
+    },
+    {
+      "clase": "com.example.tragaperras.domain.GameRulesTest",
+      "pruebas": 8,
+      "fallos": 0,
+      "errores": 0
+    },
+    {
+      "clase": "com.example.tragaperras.presentation.VictoryPresenterTest",
+      "pruebas": 4,
+      "fallos": 0,
+      "errores": 0
+    }
+  ],
+  "lint": {
+    "errores": 0,
+    "avisos": 36
+  },
+  "pruebas_dispositivo": "pendientes",
+  "migracion_sql": "comprobada con SQLite sobre datos del esquema 1; pendiente actualización real en Android",
+  "revision_documental": {
+    "java": "37 archivos comparados: mismo código al excluir los comentarios",
+    "xml": "28 archivos comparados: mismos elementos y valores",
+    "ayuda": "Ajuste de redacción equivalente en español e inglés",
+    "audios_externos": [
+      {
+        "archivo": "01_Amusement_Park_Stage.mp3",
+        "lectura_completa": "correcta",
+        "sha256": "3ad2accf45859ff7531d9e38e5d8614a13f46500b164590c41a07590788dcb20"
+      },
+      {
+        "archivo": "02_Select_Amusement_Park.mp3",
+        "lectura_completa": "correcta",
+        "sha256": "f014b7585d257c8eee57e17302d7374fd5f21915e725171a9f9af1f651eb76b2"
+      },
+      {
+        "archivo": "03_Arcade_Background_Music.wav",
+        "lectura_completa": "correcta",
+        "sha256": "e1540066ee70feddc5afcbe2227563300a78877dccc1193874330a58fc79d7f6"
+      }
+    ],
+    "pruebas_android_de_las_melodias": "pendientes",
+    "alcance": "Esta revisión no vuelve a ejecutar la compilación ni las pruebas unitarias; conserva los resultados anteriores."
+  }
+}

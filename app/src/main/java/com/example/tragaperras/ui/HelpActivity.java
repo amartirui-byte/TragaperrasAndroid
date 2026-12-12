@@ -15,7 +15,7 @@ import java.io.IOException;
 /** Ayuda local en WebView, con el aspecto del juego y sin conexión a Internet. */
 public final class HelpActivity extends BaseActivity {
     private WebView web;
-    /** Carga solamente el HTML incluido en assets; no ejecuta JavaScript ni abre archivos ajenos. */
+    /** Configura el WebView para mostrar la ayuda HTML incluida en assets. */
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state); setContentView(R.layout.activity_help); configureScreen(R.string.help_title);
         web = findViewById(R.id.help_webview);

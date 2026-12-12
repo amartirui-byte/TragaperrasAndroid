@@ -18,7 +18,7 @@ import com.example.tragaperras.domain.SpinDetails;
 import com.example.tragaperras.settings.AppLanguages;
 import com.example.tragaperras.ui.VictoryActivity;
 
-/** Publica un aviso con icono de la app que abre los datos persistidos de esa victoria. */
+/** Crea una notificación que abre el detalle de la victoria guardada. */
 public final class VictoryNotifications {
     private static final String CHANNEL = "victories";
     private final Context application;

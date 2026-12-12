@@ -58,7 +58,7 @@ public abstract class BaseActivity extends Activity {
     /** Obtiene la dependencia de datos sin construir una base nueva por pantalla. */
     protected GameRepository repository() { return ((SlotApplication) getApplication()).repository(); }
 
-    /** Crea las opciones de navegación exigidas en el enunciado. */
+    /** Añade las opciones del menú de navegación. */
     @Override public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.navigation, menu); return true;
     }
@@ -83,6 +83,10 @@ public abstract class BaseActivity extends Activity {
             if (!(this instanceof HistoryActivity)) startActivity(new Intent(this, HistoryActivity.class));
             return true;
         }
+        if (item.getItemId() == R.id.menu_community) {
+            if (!(this instanceof CommunityActivity)) startActivity(new Intent(this, CommunityActivity.class));
+            return true;
+        }
         if (item.getItemId() == R.id.menu_rules) {
             new AlertDialog.Builder(this).setTitle(R.string.rules_title).setMessage(getString(R.string.rules_message,
                     GameRules.INITIAL_COINS, GameRules.SPIN_COST, GameRules.THREE_EQUAL_PRIZE,
@@ -102,6 +106,12 @@ public abstract class BaseActivity extends Activity {
 
     /** Registra el detalle técnico en Logcat y muestra un aviso comprensible. */
     public void showError(Throwable error) {
+        if (error instanceof com.example.tragaperras.domain.CommunityException) {
+            if (!isFinishing()) new AlertDialog.Builder(this).setTitle(R.string.error_title)
+                    .setMessage(CommunityErrors.message((com.example.tragaperras.domain.CommunityException) error))
+                    .setPositiveButton(R.string.understood, null).show();
+            return;
+        }
         Log.e("Tragaperras", "No se pudo completar la operación", error);
         if (!isFinishing()) new AlertDialog.Builder(this).setTitle(R.string.error_title)
                 .setMessage(R.string.error_message).setPositiveButton(R.string.understood, null).show();

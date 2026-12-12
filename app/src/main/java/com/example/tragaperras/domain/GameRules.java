@@ -2,7 +2,7 @@ package com.example.tragaperras.domain;
 
 import java.util.Random;
 
-/** Reglas puras de Java. No conoce pantallas, animaciones, Android ni SQLite. */
+/** Contiene el sorteo, el coste del giro y el cálculo de premios en Java. */
 public final class GameRules {
     public static final int INITIAL_COINS = 100;
     public static final int SPIN_COST = 10;

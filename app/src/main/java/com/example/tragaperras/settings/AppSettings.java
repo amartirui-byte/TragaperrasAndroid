@@ -3,12 +3,12 @@ package com.example.tragaperras.settings;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-/** Preferencias pequeñas del dispositivo; las monedas y las jugadas siguen en SQLite. */
+/** Guarda las opciones de audio, idioma, ubicación y notificaciones. */
 public final class AppSettings {
     private final SharedPreferences preferences;
     /** Utiliza el contexto de aplicación para no retener una Activity. */
     public AppSettings(Context context) { preferences = context.getSharedPreferences("game_settings", Context.MODE_PRIVATE); }
-    /** Indica si la persona quiere escuchar música durante el juego. */
+    /** Indica si la música está activada. */
     public boolean musicEnabled() { return preferences.getBoolean("music", true); }
     /** Guarda el interruptor de música sin bloquear la interfaz. */
     public void setMusicEnabled(boolean enabled) { preferences.edit().putBoolean("music", enabled).apply(); }
@@ -36,6 +36,6 @@ public final class AppSettings {
     public void setMusic(String uri, String name) { preferences.edit().putString("music_uri", uri).putString("music_name", name).apply(); }
     /** En Android anterior a 13 guarda el idioma elegido; vacío significa usar el del móvil. */
     public String legacyLanguage() { return preferences.getString("language", ""); }
-    /** Persiste la elección manual para dispositivos que no tienen LocaleManager. */
+    /** Guarda el idioma elegido en las versiones anteriores a Android 13. */
     public void setLegacyLanguage(String language) { preferences.edit().putString("language", language).apply(); }
 }

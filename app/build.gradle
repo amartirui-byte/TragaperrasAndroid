@@ -1,5 +1,10 @@
 plugins { id 'com.android.application' }
 
+// La versión local se puede compilar antes de añadir la configuración de Firebase.
+if (file('google-services.json').exists()) {
+    apply plugin: 'com.google.gms.google-services'
+}
+
 android {
     namespace 'com.example.tragaperras'
     // SDK 35 compila la app; minSdk permite instalarla desde Android 7.
@@ -8,8 +13,8 @@ android {
         applicationId 'com.example.tragaperras'
         minSdk 24
         targetSdk 35
-        versionCode 2
-        versionName '0.2'
+        versionCode 3
+        versionName '0.3'
     }
     // Las pantallas usan XML y las clases se escriben en Java.
     compileOptions {
@@ -22,6 +27,18 @@ android {
 }
 
 dependencies {
+    // Versiones compatibles con SDK 35; el BoM mantiene coordinadas las bibliotecas Firebase.
+    implementation platform('com.google.firebase:firebase-bom:34.7.0')
+    implementation 'com.google.firebase:firebase-auth'
+    implementation 'com.google.firebase:firebase-firestore'
+    // Acceso con Google mediante el selector de cuentas de Android.
+    implementation 'androidx.credentials:credentials:1.5.0'
+    implementation 'androidx.credentials:credentials-play-services-auth:1.5.0'
+    implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
+    // Retrofit consulta Firestore por REST y Gson convierte sus respuestas JSON.
+    implementation 'com.squareup.retrofit2:retrofit:3.0.0'
+    implementation 'com.squareup.retrofit2:converter-gson:3.0.0'
+    implementation 'com.google.code.gson:gson:2.13.2'
     // RxJava ejecuta SQLite fuera de la interfaz; RxAndroid devuelve el resultado al hilo visual.
     implementation 'io.reactivex.rxjava3:rxjava:3.1.12'
     implementation 'io.reactivex.rxjava3:rxandroid:3.0.2'

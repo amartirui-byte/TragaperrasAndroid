@@ -23,7 +23,7 @@ public final class CalendarGateway {
     public static final class DeviceCalendar {
         public final long id;
         public final String name;
-        /** Conserva solamente los datos necesarios para que la persona elija. */
+        /** Guarda el identificador y el nombre que se mostrarán en la lista de calendarios. */
         public DeviceCalendar(long id, String name) { this.id = id; this.name = name; }
     }
     /** Comparte el ejecutor de tareas del dispositivo. */
@@ -49,7 +49,7 @@ public final class CalendarGateway {
         return Single.fromCallable(() -> insertOnce(details, calendarId)).subscribeOn(io);
     }
 
-    /** Serializa la consulta y la inserción, incluso si se recrea la pantalla durante el guardado. */
+    /** Comprueba y guarda el evento de forma sincronizada para evitar duplicados. */
     private synchronized long insertOnce(SpinDetails details, long calendarId) {
             if (!details.isVictory()) throw new IllegalArgumentException("La jugada no es una victoria");
             String marker = "tragaperras://victory/" + details.spin.id;

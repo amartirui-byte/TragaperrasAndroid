@@ -1,2 +1,5 @@
 // Versión fija del plugin para que la compilación sea reproducible.
-plugins { id 'com.android.application' version '8.13.2' apply false }
+plugins {
+    id 'com.android.application' version '8.13.2' apply false
+    id 'com.google.gms.google-services' version '4.4.4' apply false
+}

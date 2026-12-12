@@ -11,13 +11,13 @@ import com.example.tragaperras.domain.*;
 import com.example.tragaperras.presentation.HomePresenter;
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 
-/** Vista de bienvenida: enlaza el XML con el presentador; no realiza consultas ni sorteos. */
+/** Muestra la bienvenida y conecta sus botones con el presentador. */
 public final class MainActivity extends BaseActivity implements HomePresenter.View {
     private HomePresenter presenter;
     private Button startButton, newButton, closeButton;
     private TextView balance, best;
 
-    /** Infla la pantalla y convierte las pulsaciones en peticiones al presentador. */
+    /** Carga el diseño XML y conecta las pulsaciones con las acciones del presentador. */
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState); setContentView(R.layout.activity_main); configureScreen(R.string.app_name);
         presenter = new HomePresenter(repository(), AndroidSchedulers.mainThread());
@@ -28,6 +28,7 @@ public final class MainActivity extends BaseActivity implements HomePresenter.Vi
         startButton.setOnClickListener(view -> presenter.continueGame());
         newButton.setOnClickListener(view -> confirmNewGame());
         closeButton.setOnClickListener(view -> finishAndRemoveTask());
+        findViewById(R.id.community_button).setOnClickListener(view -> startActivity(new Intent(this, CommunityActivity.class)));
     }
 
     /** Recarga el saldo cada vez que la bienvenida se hace visible. */
@@ -49,6 +50,7 @@ public final class MainActivity extends BaseActivity implements HomePresenter.Vi
     @Override public void setLoading(boolean loading) {
         startButton.setEnabled(!loading); newButton.setEnabled(!loading);
         closeButton.setEnabled(!loading); enableNavigation(!loading);
+        findViewById(R.id.community_button).setEnabled(!loading);
     }
 
     /** Representa el saldo y las mejores jugadas sin alterar sus valores. */

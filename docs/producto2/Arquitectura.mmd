@@ -1,0 +1,11 @@
+flowchart TD
+    UI["Pantallas y XML"] --> P["Presentadores"]
+    P --> R["Contratos de datos"]
+    R --> SQL["SQLite y RxJava"]
+    UI --> A["Controlador de audio"]
+    A --> S["Servicio y HandlerThread"]
+    S --> M["MediaPlayer y SoundPool"]
+    UI --> D["Funciones del dispositivo"]
+    D --> IO["Ejecutor compartido"]
+    IO --> C["Calendario y capturas"]
+    D --> L["Ubicación y avisos"]

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Bienvenida: solo define presentación. MainActivity conecta sus botones al presentador. -->
+<!-- Diseño de bienvenida; MainActivity conecta los botones con el presentador. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/screen_root" android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:background="@color/paper">
@@ -21,6 +21,7 @@
             <!-- Las acciones se deshabilitan temporalmente durante una operación de datos. -->
             <Button android:id="@+id/start_button" style="@style/PrimaryButton" android:layout_marginTop="24dp" android:text="@string/start_game" android:enabled="false" />
             <Button android:id="@+id/new_button" style="@style/SecondaryButton" android:text="@string/new_game" android:enabled="false" />
+            <Button android:id="@+id/community_button" style="@style/SecondaryButton" android:text="@string/community_title" />
             <Button android:id="@+id/close_button" style="@style/QuietButton" android:text="@string/close_app" android:enabled="false" />
             <LinearLayout android:id="@+id/best_group" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="24dp" android:orientation="vertical" android:background="@drawable/bg_card" android:padding="20dp" android:visibility="gone">

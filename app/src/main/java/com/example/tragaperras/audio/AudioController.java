@@ -21,7 +21,7 @@ public final class AudioController implements Application.ActivityLifecycleCallb
     private final Runnable pause = () -> { if (resumed == 0 && service != null) service.setActive(false); };
     private final Runnable disconnect = this::disconnectIfUnused;
 
-    /** Desenlaza el servicio cuando ya no quedan pantallas, después del margen de navegación. */
+    /** Desconecta el servicio cuando termina el margen para cambiar de pantalla. */
     private void disconnectIfUnused() {
         if (started == 0 && bound) {
             if (service != null) service.setActive(false);
@@ -29,7 +29,7 @@ public final class AudioController implements Application.ActivityLifecycleCallb
         }
     }
 
-    /** Escucha el ciclo de vida sin guardar referencias a Activities concretas. */
+    /** Registra los cambios de estado de las pantallas de la aplicación. */
     public AudioController(Application application) {
         this.application = application; application.registerActivityLifecycleCallbacks(this);
     }
@@ -46,7 +46,7 @@ public final class AudioController implements Application.ActivityLifecycleCallb
         service = ((AudioService.LocalBinder) binder).service(); service.setActive(resumed > 0);
         if (rolling && resumed > 0) service.startReels();
     }
-    /** Un cierre inesperado del servicio no impide seguir jugando. */
+    /** Limpia la referencia si Android desconecta el servicio. */
     @Override public void onServiceDisconnected(ComponentName name) { service = null; }
     /** Enlaza al abrir la primera pantalla y cancela una desconexión pendiente. */
     @Override public void onActivityStarted(Activity activity) {
@@ -61,7 +61,7 @@ public final class AudioController implements Application.ActivityLifecycleCallb
     @Override public void onActivityPaused(Activity activity) {
         resumed = Math.max(0, resumed - 1); if (resumed == 0) main.postDelayed(pause, 100);
     }
-    /** Libera el servicio al salir; no mantiene música ni hilos permanentes en segundo plano. */
+    /** Desconecta el servicio cuando la aplicación queda en segundo plano. */
     @Override public void onActivityStopped(Activity activity) {
         started = Math.max(0, started - 1); if (started == 0) main.postDelayed(disconnect, 250);
     }

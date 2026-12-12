@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="community_title">Community</string>
+    <string name="community_game_title">Community game</string>
+    <string name="community_intro">Sign in with Google to play with your own online balance, join the ranking and contribute to the shared jackpot.</string>
+    <string name="community_unconfigured">The community has not been configured for this installation yet. You can continue playing locally.</string>
+    <string name="community_connected">Signed in with Google. Choose a public name for the ranking.</string>
+    <string name="community_sign_in">Sign in with Google</string>
+    <string name="community_sign_out">Sign out</string>
+    <string name="community_alias_label">Public name</string>
+    <string name="community_alias_hint">Between 3 and 24 characters</string>
+    <string name="community_save_alias">Save public name</string>
+    <string name="community_profile_needed">Save a public name in Community to create your profile with 100 coins.</string>
+    <string name="community_balance">Online balance: %1$d coins\nBest balance: %2$d coins</string>
+    <string name="community_play">Play in the community</string>
+    <string name="community_reset">New community game</string>
+    <string name="community_reset_message">You will start with 100 coins. Your best balance and previous spins will be kept. The shared jackpot will stay unchanged.</string>
+    <string name="community_pot_title">Shared jackpot</string>
+    <string name="community_pot_amount">%1$d coins in the jackpot</string>
+    <string name="community_live">Confirmed by the server</string>
+    <string name="community_cached">Last saved value; waiting for a connection</string>
+    <string name="community_last_winner">Last prize: %1$s won %2$d coins.</string>
+    <string name="community_rules">Each spin costs 10 coins and contributes 1 of them to the jackpot. A pair pays 10 and a triple pays 100. Three gems also win the entire jackpot, including the current contribution, and reset it to zero. Coins are virtual.</string>
+    <string name="community_ranking_title">Top ten players</string>
+    <string name="community_ranking_explanation">Players are ranked by the highest balance reached by each account. Starting a new game keeps the record. Ties follow the order returned by the server.</string>
+    <string name="community_ranking_row">%1$d. %2$s · %3$d coins</string>
+    <string name="community_ranking_empty">There are no profiles in the ranking yet.</string>
+    <string name="community_refresh">Refresh ranking and balance</string>
+    <string name="community_loading">Waiting for data…</string>
+    <string name="community_privacy">Your public name and statistics are shared with other community members. Location, screenshots and calendar entries are not sent to the game database. Your online balance is separate from the local game.</string>
+    <string name="community_error_no_account">No Google credential is available. Add a Google account to the device and check that Google Play Services is available. For an emulator, use a Google Play system image.</string>
+    <string name="community_bonus">Jackpot won: %1$d extra coins</string>
+    <string name="community_origin">Community game</string>
+    <string name="local_origin">Local game</string>
+    <string name="community_error_sign_in">Unable to access the account. Return to Community and sign in with Google. If this continues, check the Firebase configuration and the SHA fingerprints for this installation.</string>
+    <string name="community_error_cancelled">Google sign-in was cancelled.</string>
+    <string name="community_error_network">Unable to confirm the operation. Check your connection and try again. A pending spin will recover the same result without charging twice.</string>
+    <string name="community_error_permission">Firebase does not allow this operation. Check that the rules supplied with the project have been published.</string>
+    <string name="community_error_alias">Enter 3 to 24 characters, without line breaks or control characters.</string>
+    <string name="community_error_limit">The coin or session limit supported by this version has been reached.</string>
+    <string name="community_error_pending">An operation is pending. Open the community game with an internet connection to recover it before continuing.</string>
+    <string name="community_error_data">Unable to read the community data. Try again; if this continues, check the project configuration.</string>
+</resources>

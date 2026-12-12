@@ -47,9 +47,9 @@ public final class VictoryActivity extends BaseActivity implements VictoryPresen
     }
     /** Recarga datos que hayan terminado de guardarse mientras se abría esta pantalla. */
     @Override protected void onStart() { super.onStart(); presenter.load(spinId, this); }
-    /** No envía resultados de lecturas a una pantalla oculta. */
+    /** Desconecta el presentador cuando el detalle deja de estar visible. */
     @Override protected void onStop() { presenter.detach(); super.onStop(); }
-    /** Representa datos persistidos, incluyendo la duración real y una ubicación opcional. */
+    /** Muestra el resultado guardado, su duración y la ubicación disponible. */
     @Override public void showDetails(SpinDetails result) {
         details = result; Locale locale = AppLanguages.locale(this);
         setText(R.id.victory_heading, getString(result.isVictory() ? R.string.victory_heading : R.string.spin_details_title));
@@ -64,7 +64,9 @@ public final class VictoryActivity extends BaseActivity implements VictoryPresen
         String net = result.spin.netChange() > 0 ? "+" + result.spin.netChange() : Integer.toString(result.spin.netChange());
         setText(R.id.victory_net, result.isVictory() ? getString(R.string.victory_net, result.spin.netChange())
                 : getString(R.string.result_message, result.spin.prize, net));
-        setText(R.id.victory_prize, getString(R.string.details_prize, result.spin.prize, result.spin.cost));
+        setText(R.id.victory_prize, getString(result.spin.isCommunity() ? R.string.community_origin : R.string.local_origin)
+                + "\n" + getString(R.string.details_prize, result.spin.prize, result.spin.cost)
+                + (result.spin.communityBonus > 0 ? "\n" + getString(R.string.community_bonus, result.spin.communityBonus) : ""));
         setText(R.id.victory_balance, getString(R.string.details_balance, result.spin.balanceAfter));
         NumberFormat number = NumberFormat.getNumberInstance(locale); number.setMaximumFractionDigits(2);
         setText(R.id.victory_duration, result.durationMs < 0 ? getString(R.string.duration_unknown)
@@ -95,7 +97,7 @@ public final class VictoryActivity extends BaseActivity implements VictoryPresen
         findViewById(R.id.victory_progress).setVisibility(busy ? View.VISIBLE : View.GONE);
         enableNavigation(!busy);
     }
-    /** Ofrece galería o un selector nativo con carpeta y nombre elegidos por la persona. */
+    /** Permite guardar la captura en la galería o elegir su carpeta y nombre. */
     private void chooseCaptureDestination() {
         if (details == null || !details.isVictory() || busy) return;
         new AlertDialog.Builder(this).setTitle(R.string.capture_destination_title)
@@ -151,7 +153,7 @@ public final class VictoryActivity extends BaseActivity implements VictoryPresen
         return checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED
                 && checkSelfPermission(Manifest.permission.WRITE_CALENDAR) == PackageManager.PERMISSION_GRANTED;
     }
-    /** Consulta los calendarios en un hilo y muestra los disponibles sin crear cuentas. */
+    /** Carga en segundo plano los calendarios disponibles y muestra la lista. */
     private void chooseCalendar() {
         setBusy(true);
         subscriptions.add(app().calendar().calendars().observeOn(AndroidSchedulers.mainThread()).subscribe(calendars -> {
@@ -176,7 +178,7 @@ public final class VictoryActivity extends BaseActivity implements VictoryPresen
                     setBusy(false); toast(R.string.calendar_saved); presenter.load(spinId, this);
                 }, this::operationFailed));
     }
-    /** Continúa la acción autorizada; una denegación deja el juego utilizable. */
+    /** Reanuda la acción si se ha concedido el permiso solicitado. */
     @Override public void onRequestPermissionsResult(int request, String[] permissions, int[] grants) {
         super.onRequestPermissionsResult(request, permissions, grants);
         if (request == CALENDAR_PERMISSION && hasCalendarPermission()) chooseCalendar();

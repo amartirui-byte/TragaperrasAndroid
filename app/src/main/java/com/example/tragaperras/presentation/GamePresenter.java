@@ -4,9 +4,9 @@ import com.example.tragaperras.domain.*;
 import io.reactivex.rxjava3.core.Scheduler;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 
-/** Máquina de estados de la partida: coordina datos y animación sin dibujar. */
+/** Controla el estado de la partida y coordina el guardado con la animación. */
 public final class GamePresenter {
-    /** Interfaz gráfica mínima que el presentador necesita. */
+    /** Define las acciones que el presentador puede pedir a la pantalla. */
     public interface View {
         /** Actualiza qué acciones están disponibles. */ void controls(boolean canSpin, boolean canStop, boolean canLeave);
         /** Restaura el saldo y los símbolos guardados. */ void showPlayer(PlayerSnapshot player);
@@ -24,7 +24,7 @@ public final class GamePresenter {
     private int coins;
     private SpinResult activeSpin;
 
-    /** Recibe los datos y el planificador de la interfaz, sin importar clases Android. */
+    /** Recibe el repositorio y el planificador para actualizar la pantalla. */
     public GamePresenter(GameRepository repository, Scheduler ui) { this.repository = repository; this.ui = ui; }
 
     /** Recupera el último estado, incluso si la app se interrumpió durante una animación. */
@@ -36,7 +36,7 @@ public final class GamePresenter {
         }, this::fail));
     }
 
-    /** Bloquea dobles pulsaciones y pide guardar el giro antes de representarlo. */
+    /** Bloquea pulsaciones repetidas y solicita el guardado antes de animar el giro. */
     public void spin() {
         if (view == null || phase != Phase.READY || coins < GameRules.SPIN_COST) return;
         phase = Phase.SAVING; updateControls();
@@ -58,19 +58,19 @@ public final class GamePresenter {
         phase = Phase.READY; view.showResult(activeSpin); activeSpin = null; updateControls();
     }
 
-    /** Impide navegar mientras una pulsación todavía está resolviéndose. */
+    /** Indica si la partida permite salir de esta pantalla. */
     public boolean canLeave() { return phase == Phase.READY; }
 
     /** Cancela observadores visuales; una transacción ya completada sigue guardada. */
     public void detach() { subscriptions.clear(); view = null; activeSpin = null; phase = Phase.LOADING; }
 
-    /** Convierte el estado interno en controles de interfaz disponibles. */
+    /** Activa o desactiva los botones según el estado de la partida. */
     private void updateControls() {
         if (view != null) view.controls(phase == Phase.READY && coins >= GameRules.SPIN_COST,
                 phase == Phase.SPINNING, phase == Phase.READY);
     }
 
-    /** Permite salir y muestra el error; ninguna animación anuncia un guardado fallido. */
+    /** Recupera los controles y muestra el error si falla el guardado. */
     private void fail(Throwable error) {
         phase = Phase.READY;
         if (view != null) { updateControls(); view.showError(error); }

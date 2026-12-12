@@ -1,0 +1,84 @@
+{
+  "version_app": "0.3",
+  "compilacion_debug": "correcta, sin google-services.json",
+  "pruebas_java": [
+    {
+      "clase": "com.example.tragaperras.community.RankingJsonTest",
+      "pruebas": 5,
+      "fallos": 0,
+      "errores": 0
+    },
+    {
+      "clase": "com.example.tragaperras.domain.CommunityRulesTest",
+      "pruebas": 10,
+      "fallos": 0,
+      "errores": 0
+    },
+    {
+      "clase": "com.example.tragaperras.domain.GameRulesTest",
+      "pruebas": 8,
+      "fallos": 0,
+      "errores": 0
+    },
+    {
+      "clase": "com.example.tragaperras.presentation.CommunityPresenterTest",
+      "pruebas": 6,
+      "fallos": 0,
+      "errores": 0
+    },
+    {
+      "clase": "com.example.tragaperras.presentation.GamePresenterTest",
+      "pruebas": 6,
+      "fallos": 0,
+      "errores": 0
+    },
+    {
+      "clase": "com.example.tragaperras.presentation.VictoryPresenterTest",
+      "pruebas": 4,
+      "fallos": 0,
+      "errores": 0
+    }
+  ],
+  "total_java": 39,
+  "reglas_firestore": {
+    "pruebas": 21,
+    "fallos": 0,
+    "entorno": "Emulador local, proyecto demo-tragaperras; identidades de prueba",
+    "incluye": [
+      "concurrencia de aportaciones y premios",
+      "recibos repetidos y privados",
+      "permisos y rechazo de saldos/premios arbitrarios",
+      "consulta REST documents:runQuery"
+    ]
+  },
+  "sqlite": {
+    "pruebas": 5,
+    "fallos": 0,
+    "entorno": "SQLite de Python con las sentencias extraídas de GameDatabase; no es una actualización Android instrumentada"
+  },
+  "lint": {
+    "errores": 0,
+    "avisos": 61,
+    "categorias": {
+      "OldTargetApi": 1,
+      "UnusedAttribute": 2,
+      "UseSwitchCompatOrMaterialCode": 4,
+      "UseSwitchCompatOrMaterialXml": 4,
+      "GradleDependency": 4,
+      "DiscouragedApi": 1,
+      "UseCompatLoadingForDrawables": 2,
+      "PluralsCandidate": 34,
+      "DataExtractionRules": 1,
+      "Overdraw": 7,
+      "SetTextI18n": 1
+    }
+  },
+  "pendiente": [
+    "Crear proyecto Firebase y registrar la aplicación y sus huellas",
+    "Habilitar Google, añadir google-services.json y publicar reglas",
+    "Acceso real con Google y ejecución entre dos dispositivos",
+    "Actualización real desde producto 2 y regresión de funciones Android",
+    "Grabar vídeo y completar enlaces de entrega"
+  ],
+  "limite": "Sorteo en cliente; las reglas no prueban aleatoriedad honesta de una app modificada."
+}

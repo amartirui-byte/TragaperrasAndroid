@@ -136,7 +136,7 @@ public final class GamePresenterTest {
         @Override public void stopReels(int[] symbols) { stops++; stopSymbols = symbols; }
         /** Cuenta resultados anunciados. */
         @Override public void showResult(SpinResult result) { results++; }
-        /** Cuenta fallos comunicados a la persona que juega. */
+        /** Cuenta los errores recibidos por la vista de prueba. */
         @Override public void showError(Throwable error) { errors++; }
     }
 }

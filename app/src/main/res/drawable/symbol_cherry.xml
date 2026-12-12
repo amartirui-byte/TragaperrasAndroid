@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Dibujo vectorial propio y provisional: cerezas; se escala sin perder nitidez. -->
+<!-- Símbolo vectorial del juego: cerezas; se escala sin perder nitidez. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="96dp" android:height="96dp" android:viewportWidth="96" android:viewportHeight="96">
     <path android:pathData="M28,57 Q39,28 59,13 M69,61 Q68,29 59,13" android:strokeColor="#367747" android:strokeWidth="5" android:strokeLineCap="round" android:fillColor="#00000000" />
     <path android:pathData="M56,21 Q31,9 26,29 Q44,34 56,21" android:fillColor="#5B9C54" />

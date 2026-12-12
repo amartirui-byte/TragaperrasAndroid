@@ -3,7 +3,7 @@ package com.example.tragaperras.domain;
 import java.util.List;
 import io.reactivex.rxjava3.core.Single;
 
-/** Contrato de datos: los presentadores no necesitan saber cómo se utiliza SQLite. */
+/** Define las operaciones de datos que pueden solicitar los presentadores. */
 public interface GameRepository {
     /** Lee el saldo y las tres mejores jugadas. */
     Single<HomeData> loadHome();
@@ -11,7 +11,7 @@ public interface GameRepository {
     Single<PlayerSnapshot> loadPlayer();
     /** Crea una partida con saldo inicial y conserva el histórico anterior. */
     Single<PlayerSnapshot> startNewSession();
-    /** Sortea y guarda una jugada y su saldo en una única operación atómica. */
+    /** Sortea y guarda la jugada junto con su saldo en una sola transacción. */
     Single<SpinResult> playSpin();
     /** Lee todas las jugadas, ordenadas de la más reciente a la más antigua. */
     Single<List<SpinResult>> loadHistory();

@@ -15,7 +15,7 @@ public final class GameExtrasCoordinator {
     private final VictoryNotifications notifications;
     private final AppSettings settings;
     private final CompositeDisposable pending = new CompositeDisposable();
-    /** Recibe las dependencias, sin conocer botones, vistas ni Activities. */
+    /** Recibe los componentes de datos, ubicación y notificaciones. */
     public GameExtrasCoordinator(GameExtrasRepository repository, LocationGateway location,
                                  VictoryNotifications notifications, AppSettings settings) {
         this.repository = repository; this.location = location; this.notifications = notifications; this.settings = settings;
@@ -36,7 +36,7 @@ public final class GameExtrasCoordinator {
                 settings.notificationsEnabled() && notifications.show(details)
                         ? repository.markNotificationSent(id) : Completable.complete()));
     }
-    /** Conserva cada tarea mientras trabaja y retira su observador cuando termina. */
+    /** Mantiene la suscripción mientras la tarea está en curso. */
     private void execute(Completable task) {
         task.subscribe(new CompletableObserver() {
             private Disposable subscription;
@@ -48,6 +48,6 @@ public final class GameExtrasCoordinator {
             @Override public void onError(Throwable error) { pending.delete(subscription); logError(error); }
         });
     }
-    /** Una tarea accesoria fallida queda registrada sin alterar monedas ni premios. */
+    /** Registra el error de una función adicional en Logcat. */
     private void logError(Throwable error) { Log.w("TragaperrasExtras", "No se pudo completar un dato adicional", error); }
 }

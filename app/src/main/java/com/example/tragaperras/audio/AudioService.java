@@ -23,7 +23,7 @@ import com.example.tragaperras.settings.AppSettings;
 import java.util.HashSet;
 import java.util.Set;
 
-/** Servicio enlazado: prepara y controla el audio en un único hilo, separado de las pantallas. */
+/** Reproduce la música y los efectos en un hilo propio y gestiona las interrupciones de audio. */
 public final class AudioService extends Service {
     private final LocalBinder binder = new LocalBinder();
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -81,7 +81,7 @@ public final class AudioService extends Service {
     /** Mantiene el servicio vivo mientras la aplicación tenga una pantalla abierta. */
     @Override public IBinder onBind(Intent intent) { return binder; }
 
-    /** La música se detiene al ir a otra app; no necesita un servicio permanente en segundo plano. */
+    /** Actualiza si la aplicación está visible y detiene el audio cuando deja de estarlo. */
     public void setActive(boolean visible) {
         worker.post(() -> {
             active = visible;
@@ -91,7 +91,7 @@ public final class AudioService extends Service {
         });
     }
 
-    /** Recarga los interruptores y la canción después de cambiarlos en Ajustes. */
+    /** Aplica los cambios de música y efectos realizados en Ajustes. */
     public void refresh() { worker.post(() -> { readPreferences(); if (active) requestFocus(); updatePlayback(); }); }
 
     /** Reproduce un bucle corto durante el movimiento del Canvas. */
@@ -100,7 +100,7 @@ public final class AudioService extends Service {
     /** Cada rodillo emite un sonido breve al detenerse. */
     public void stopOneReel() { worker.post(() -> playEffect(stopSound)); }
 
-    /** Detiene el bucle y celebra solamente una ganancia neta positiva. */
+    /** Detiene el sonido de giro y reproduce el de victoria si hubo ganancia. */
     public void finishReels(boolean victory) {
         worker.post(() -> { rolling = false; updatePlayback(); if (victory) playEffect(winSound); });
     }
@@ -135,7 +135,7 @@ public final class AudioService extends Service {
         } catch (Exception error) { musicFailed(uri, error); }
     }
 
-    /** Si el documento ya no existe, vuelve a la melodía incluida y avisa de forma comprensible. */
+    /** Recupera la melodía oficial y muestra un aviso si falla el archivo seleccionado. */
     private void musicFailed(String uri, Exception error) {
         Log.w("TragaperrasAudio", "No se pudo cargar la melodía", error); releasePlayer();
         if (!uri.isEmpty()) {
@@ -171,7 +171,7 @@ public final class AudioService extends Service {
         focusRequested = false; focused = false;
     }
 
-    /** Centraliza la condición que permite sonar, evitando reproducir durante una interrupción. */
+    /** Comprueba las preferencias, el foco de audio y si la app está visible antes de reproducir. */
     private void updatePlayback() {
         boolean allowed = active && focused;
         if (player != null && prepared) {
@@ -194,7 +194,7 @@ public final class AudioService extends Service {
         }
     }
 
-    /** SoundPool reutiliza muestras cargadas para que los sonidos breves tengan poca latencia. */
+    /** Reproduce un efecto que ya está cargado en SoundPool. */
     private void playEffect(int id) {
         if (active && focused && effects && loadedSounds.contains(id)) {
             effectStreams[nextEffect] = sounds.play(id, 0.6f, 0.6f, 2, 0, 1f);

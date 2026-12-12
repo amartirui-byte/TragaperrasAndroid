@@ -15,7 +15,7 @@ import android.view.animation.DecelerateInterpolator;
 import android.view.animation.LinearInterpolator;
 import com.example.tragaperras.R;
 
-/** Dibuja un rodillo desplazando una tira de imágenes verticalmente. No calcula premios. */
+/** Dibuja y anima un rodillo mediante una tira vertical de símbolos. */
 public final class ReelView extends View {
     private final Drawable[] images = new Drawable[SymbolArt.DRAWABLES.length];
     private final Paint shade = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -74,7 +74,7 @@ public final class ReelView extends View {
         animator.start();
     }
 
-    /** Frena progresivamente y alinea el símbolo pedido; el presentador ya ha elegido ese resultado. */
+    /** Frena el rodillo hasta centrar el símbolo recibido del presentador. */
     public void stopAt(int symbol, long duration, Runnable onFinished) {
         cancelAnimation();
         float initial = position;

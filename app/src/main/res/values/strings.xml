@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Todos los textos visibles se editan aquí; las cifras proceden de GameRules. -->
+    <!-- Textos de la interfaz en español. El cálculo de monedas se mantiene en GameRules. -->
     <string name="app_name">Tragaperras</string>
     <string name="welcome_eyebrow">TU PEQUEÑA MÁQUINA DE LA SUERTE</string>
     <string name="welcome_title">¿Probamos suerte?</string>
@@ -47,7 +47,7 @@
     <string name="error_title">No se pudo completar la operación</string>
     <string name="error_message">Vuelve a intentarlo. Si el problema continúa, cierra y abre la aplicación.</string>
 
-    <!-- Funciones del producto 2: todas las frases visibles tienen traducción. -->
+    <!-- Textos de música, capturas, calendario, notificaciones, ubicación y ayuda. -->
     <string name="settings_title">Ajustes</string>
     <string name="settings_intro">A tu manera</string>
     <string name="music_enabled">Música de fondo</string>

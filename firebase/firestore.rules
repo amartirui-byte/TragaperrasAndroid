@@ -1,0 +1,121 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Solo se admiten sesiones autenticadas con Google; no usuarios anónimos.
+    function google() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function own(uid) { return google() && request.auth.uid == uid; }
+    function playerPath(uid) { return /databases/$(database)/documents/players/$(uid); }
+    function operationPath(uid, id) { return /databases/$(database)/documents/players/$(uid)/operations/$(id); }
+    function potPath() { return /databases/$(database)/documents/shared/pot; }
+    // El límite también evita desbordamientos al convertir saldos a enteros Java.
+    function amount(n) { return n is int && n >= 0 && n <= 1000000000; }
+    function symbol(n) { return n is int && n >= 0 && n < 5; }
+    function alias(n) { return n is string && n.matches('[^[:cntrl:]]{3,24}') && n.matches('.*[^ ].*'); }
+    function identifier(id) { return id is string && id.matches('[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}'); }
+    // Un perfil no puede incorporar correo, ubicación u otros campos privados.
+    function validProfile(p) {
+      return p.keys().hasOnly(['name','coins','bestCoins','session','totalSpins','lastOperationId','lastSpinId','updatedAt'])
+        && alias(p.name) && amount(p.coins) && amount(p.bestCoins) && p.bestCoins >= 100 && p.bestCoins >= p.coins
+        && p.session is int && p.session > 0 && p.session <= 1000000000 && amount(p.totalSpins)
+        && p.lastOperationId is string && p.lastSpinId is string && p.updatedAt == request.time;
+    }
+    function initialProfile(p) {
+      return validProfile(p) && p.coins == 100 && p.bestCoins == 100 && p.session == 1 && p.totalSpins == 0
+        && p.lastOperationId == '' && p.lastSpinId == '';
+    }
+    function validPot(p) {
+      return p.keys().hasOnly(['coins','awards','lastAward','lastWinnerUid','lastWinnerName','lastUid','lastOperationId','updatedAt'])
+        && amount(p.coins) && amount(p.awards) && amount(p.lastAward)
+        && p.lastWinnerUid is string && p.lastWinnerName is string && p.lastUid is string
+        && p.lastOperationId is string && p.updatedAt == request.time;
+    }
+    // El bote nace una vez; no se permite borrar el documento ni volver a crearlo.
+    function initialPot(p) {
+      return validPot(p) && p.coins == 100 && p.awards == 0 && p.lastAward == 0
+        && p.lastWinnerUid == '' && p.lastWinnerName == '' && p.lastUid == '' && p.lastOperationId == '';
+    }
+    // Recibos inmutables: su identificador permite repetir una petición sin repetir el cobro.
+    function validReceipt(r) {
+      return r.keys().hasOnly(['kind','session','before','after','basePrize','bonus','cost','potBefore','potAfter','s0','s1','s2','playedAt'])
+        && r.kind in ['spin','reset'] && r.session is int && amount(r.before) && amount(r.after)
+        && amount(r.basePrize) && amount(r.bonus) && amount(r.cost) && amount(r.potBefore) && amount(r.potAfter)
+        && symbol(r.s0) && symbol(r.s1) && symbol(r.s2) && r.playedAt == request.time;
+    }
+    function prize(r) { return r.s0 == r.s1 && r.s1 == r.s2 ? 100 : r.s0 == r.s1 || r.s0 == r.s2 || r.s1 == r.s2 ? 10 : 0; }
+    function jackpot(r) { return r.s0 == 4 && r.s1 == 4 && r.s2 == 4; }
+    // Una nueva partida no borra el récord ni incrementa el bote.
+    function reset(r, before, after) {
+      return r.cost == 0 && r.basePrize == 0 && r.bonus == 0 && r.potBefore == 0 && r.potAfter == 0
+        && r.s0 == 0 && r.s1 == 0 && r.s2 == 0 && r.after == 100
+        && r.session == before.session + 1 && after.totalSpins == before.totalSpins && after.lastSpinId == '';
+    }
+    // Verifica el premio normal, la aportación y el pago completo del bote.
+    function spin(uid, id, r, before, after) {
+      let oldPot = get(potPath()).data;
+      let newPot = getAfter(potPath()).data;
+      return r.cost == 10 && r.before >= 10 && r.basePrize == prize(r)
+        && r.potBefore == oldPot.coins && oldPot.coins < 1000000000
+        && r.bonus == (jackpot(r) ? oldPot.coins + 1 : 0)
+        && r.potAfter == (jackpot(r) ? 0 : oldPot.coins + 1)
+        && r.after == r.before - 10 + r.basePrize + r.bonus
+        && r.session == before.session && after.totalSpins == before.totalSpins + 1 && after.lastSpinId == id
+        && validPot(newPot) && newPot.coins == r.potAfter && newPot.lastUid == uid && newPot.lastOperationId == id
+        && newPot.awards == oldPot.awards + (jackpot(r) ? 1 : 0)
+        && newPot.lastAward == (jackpot(r) ? r.bonus : oldPot.lastAward)
+        && newPot.lastWinnerUid == (jackpot(r) ? uid : oldPot.lastWinnerUid)
+        && newPot.lastWinnerName == (jackpot(r) ? before.name : oldPot.lastWinnerName);
+    }
+    // getAfter exige que los tres documentos concuerden en la misma escritura atómica.
+    function move(uid, id, r) {
+      let before = get(playerPath(uid)).data;
+      let after = getAfter(playerPath(uid)).data;
+      return own(uid) && identifier(id) && !exists(operationPath(uid, id)) && validReceipt(r)
+        && before.lastOperationId != id && after.lastOperationId == id && r.before == before.coins
+        && (r.kind == 'reset' ? reset(r, before, after) : spin(uid, id, r, before, after));
+    }
+    // El perfil comprueba sus propios campos; el recibo comprueba premios y bote.
+    // Dividir las comprobaciones evita repetir toda la validación en cada documento.
+    function profileMove(uid, before, after) {
+      let id = after.lastOperationId;
+      let r = getAfter(operationPath(uid, id)).data;
+      return identifier(id) && !exists(operationPath(uid, id)) && after.name == before.name
+        && after.coins == r.after && after.session == r.session && r.before == before.coins
+        && after.bestCoins == (r.after > before.bestCoins ? r.after : before.bestCoins)
+        && after.totalSpins == before.totalSpins + (r.kind == 'spin' ? 1 : 0)
+        && after.lastSpinId == (r.kind == 'spin' ? id : '');
+    }
+    // Un cambio de bote exige un recibo nuevo de giro y la actualización de su jugador.
+    function potMove(p) {
+      let uid = request.auth.uid;
+      let id = p.lastOperationId;
+      let r = getAfter(operationPath(uid, id)).data;
+      return identifier(id) && p.lastUid == uid && !exists(operationPath(uid, id))
+        && r.kind == 'spin' && getAfter(playerPath(uid)).data.lastOperationId == id;
+    }
+    match /players/{uid} {
+      allow get: if google();
+      // La consulta REST tiene límite diez; las reglas no sustituyen ese límite.
+      allow list: if google() && request.query.limit <= 10;
+      allow create: if own(uid) && initialProfile(request.resource.data);
+      allow update: if own(uid) && validProfile(request.resource.data) && (
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','updatedAt'])
+        || profileMove(uid, resource.data, request.resource.data));
+      allow delete: if false;
+      match /operations/{id} {
+        allow read: if own(uid);
+        allow create: if move(uid, id, request.resource.data);
+        allow update, delete: if false;
+      }
+    }
+    match /shared/pot {
+      allow read: if google();
+      allow create: if google() && initialPot(request.resource.data);
+      allow update: if google() && potMove(request.resource.data);
+      allow delete: if false;
+    }
+    // Cualquier otra colección queda cerrada.
+    match /{document=**} { allow read, write: if false; }
+  }
+}

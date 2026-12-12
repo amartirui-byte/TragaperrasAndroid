@@ -7,7 +7,7 @@ import io.reactivex.rxjava3.disposables.CompositeDisposable;
 
 /** Recupera un resultado por su identificador, tanto desde el histórico como desde un aviso. */
 public final class VictoryPresenter {
-    /** Contrato mínimo de la pantalla de detalle. */
+    /** Define cómo mostrar el detalle de una jugada y sus posibles errores. */
     public interface View {
         /** Muestra el resultado completo y los datos opcionales. */ void showDetails(SpinDetails details);
         /** Informa de que no se pudo consultar la jugada. */ void showError(Throwable error);
@@ -17,7 +17,7 @@ public final class VictoryPresenter {
     private final CompositeDisposable subscriptions = new CompositeDisposable();
     /** Recibe datos y planificador visual, sin depender de Android. */
     public VictoryPresenter(GameExtrasRepository repository, Scheduler ui) { this.repository = repository; this.ui = ui; }
-    /** Consulta la jugada concreta; nunca sustituye un aviso antiguo por la última jugada. */
+    /** Carga la jugada indicada por su identificador, también al abrir un aviso antiguo. */
     public void load(long id, View view) {
         subscriptions.clear();
         subscriptions.add(repository.loadDetails(id).observeOn(ui).subscribe(view::showDetails, view::showError));

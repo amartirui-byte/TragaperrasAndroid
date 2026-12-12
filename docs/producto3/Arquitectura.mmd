@@ -1,0 +1,31 @@
+classDiagram
+    direction TB
+    class CommunityActivity
+    class CommunityPresenter
+    class CommunityRepository {
+        <<interface>>
+        player()
+        ranking()
+        pot()
+    }
+    class FirebaseCommunityRepository
+    class CommunityGameRepository
+    class GameRepository {
+        <<interface>>
+        loadPlayer()
+        playSpin()
+    }
+    class GamePresenter
+    class SqliteGameRepository
+    class RankingRestClient
+    class GoogleAccount
+    CommunityActivity --> CommunityPresenter
+    CommunityPresenter --> CommunityRepository
+    FirebaseCommunityRepository ..|> CommunityRepository
+    FirebaseCommunityRepository --> GoogleAccount
+    FirebaseCommunityRepository --> RankingRestClient
+    GamePresenter --> GameRepository
+    CommunityGameRepository ..|> GameRepository
+    SqliteGameRepository ..|> GameRepository
+    CommunityGameRepository --> FirebaseCommunityRepository
+    CommunityGameRepository --> SqliteGameRepository

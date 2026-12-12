@@ -22,7 +22,7 @@ import io.reactivex.rxjava3.core.Single;
 public final class ScreenshotStore {
     private final Context context;
     private final Scheduler io;
-    /** Recibe un ejecutor compartido; no crea un hilo nuevo por fotografía. */
+    /** Recibe el planificador que se utilizará para guardar las capturas. */
     public ScreenshotStore(Context context, Scheduler io) { this.context = context.getApplicationContext(); this.io = io; }
     /** Recupera el archivo temporal incluso si Android recrea la Activity durante el selector. */
     public File cachedFile(long spinId) { return new File(context.getCacheDir(), "victory-" + spinId + ".png"); }
@@ -42,7 +42,7 @@ public final class ScreenshotStore {
             } finally { bitmap.recycle(); }
         }).subscribeOn(io).cache();
     }
-    /** Publica una imagen propia en la galería sin pedir acceso a las fotografías ajenas. */
+    /** Guarda la captura en la galería mediante MediaStore o el almacenamiento antiguo. */
     @SuppressWarnings("deprecation")
     public Single<Uri> toGallery(File file, long spinId) {
         return Single.fromCallable(() -> {

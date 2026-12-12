@@ -4,10 +4,10 @@ import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
-/** Define el esquema de SQLite. No contiene cálculos de premios ni lógica visual. */
+/** Define las tablas de SQLite y las actualizaciones de su estructura. */
 final class GameDatabase extends SQLiteOpenHelper {
-    /** Prepara el ayudante; la base se abre después, en el hilo de datos. */
-    GameDatabase(Context context) { super(context, "tragaperras.db", null, 2); }
+    /** Configura el nombre y la versión de la base de datos. */
+    GameDatabase(Context context) { super(context, "tragaperras.db", null, 3); }
 
     /** Activa las relaciones entre partidas, jugador y jugadas. */
     @Override public void onConfigure(SQLiteDatabase db) { db.setForeignKeyConstraintsEnabled(true); }
@@ -26,14 +26,16 @@ final class GameDatabase extends SQLiteOpenHelper {
         db.execSQL("CREATE INDEX spins_session ON spins(session_id, id)");
         db.execSQL("INSERT INTO player(id,coins,session_id) VALUES(1,0,NULL)");
         addDeviceColumns(db);
+        addCommunityColumns(db);
     }
 
     /** Amplía el producto 1 sin borrar monedas, sesiones ni jugadas anteriores. */
     @Override public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         if (oldVersion < 2) addDeviceColumns(db);
+        if (oldVersion < 3) addCommunityColumns(db);
     }
 
-    /** Los datos nuevos son opcionales: una jugada antigua no tiene ubicación ni duración. */
+    /** Añade columnas opcionales para conservar las jugadas de la versión anterior. */
     private void addDeviceColumns(SQLiteDatabase db) {
         db.execSQL("ALTER TABLE spins ADD COLUMN duration_ms INTEGER");
         db.execSQL("ALTER TABLE spins ADD COLUMN latitude REAL");
@@ -42,5 +44,15 @@ final class GameDatabase extends SQLiteOpenHelper {
         db.execSQL("ALTER TABLE spins ADD COLUMN location_at INTEGER");
         db.execSQL("ALTER TABLE spins ADD COLUMN calendar_event_id INTEGER");
         db.execSQL("ALTER TABLE spins ADD COLUMN notification_sent INTEGER NOT NULL DEFAULT 0");
+    }
+
+    /** Relaciona los recibos online con SQLite sin cambiar el saldo del jugador local. */
+    private void addCommunityColumns(SQLiteDatabase db) {
+        db.execSQL("ALTER TABLE spins ADD COLUMN community_uid TEXT");
+        db.execSQL("ALTER TABLE spins ADD COLUMN community_operation TEXT");
+        db.execSQL("ALTER TABLE spins ADD COLUMN community_bonus INTEGER NOT NULL DEFAULT 0");
+        db.execSQL("CREATE UNIQUE INDEX spins_community_receipt ON spins(community_uid, community_operation)");
+        db.execSQL("CREATE TABLE community_sessions (uid TEXT NOT NULL, remote_session INTEGER NOT NULL, "
+                + "local_session INTEGER NOT NULL REFERENCES sessions(id), PRIMARY KEY(uid, remote_session))");
     }
 }

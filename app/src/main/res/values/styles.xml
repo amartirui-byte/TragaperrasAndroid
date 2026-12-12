@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Tema nativo: no necesita AppCompat. La Toolbar se declara en cada XML. -->
+    <!-- Tema nativo de Android. Cada pantalla incluye su Toolbar en el diseño XML. -->
     <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans-serif</item>
         <item name="android:colorAccent">@color/purple</item>

@@ -26,7 +26,7 @@ public final class LocationGateway {
     public LocationGateway(Context context, Executor executor, Scheduler io) {
         this.context = context.getApplicationContext(); this.executor = executor; this.io = io;
     }
-    /** La ubicación aproximada también es válida; no obliga a conceder precisión GPS. */
+    /** Comprueba si se ha concedido ubicación aproximada o precisa. */
     public boolean hasPermission() {
         return context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
                 || context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
@@ -55,7 +55,7 @@ public final class LocationGateway {
                         @Override public void onLocationChanged(Location location) {
                             if (!emitter.isDisposed()) emitter.onSuccess(toPoint(location));
                         }
-                        /** La desactivación del proveedor termina sin inventar una posición. */
+                        /** Finaliza la consulta sin ubicación si se desactiva el proveedor. */
                         @Override public void onProviderDisabled(String provider) { if (!emitter.isDisposed()) emitter.onComplete(); }
                         /** No hace falta mantener estado adicional al activar el proveedor. */
                         @Override public void onProviderEnabled(String provider) { }

@@ -10,7 +10,7 @@
             <TextView style="@style/BodyText" android:text="@string/your_balance" android:textSize="12sp" android:letterSpacing="0.12" android:gravity="center" />
             <TextView android:id="@+id/game_coins" style="@style/BalanceText" android:layout_marginTop="4dp" />
             <TextView android:id="@+id/spin_cost" style="@style/BodyText" android:gravity="center" android:layout_marginTop="4dp" android:textSize="14sp" />
-            <!-- La carcasa y los rodillos son exclusivamente gráficos. No contienen reglas. -->
+            <!-- Carcasa y rodillos de la pantalla de juego. -->
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp"
                 android:orientation="vertical" android:background="@drawable/bg_machine" android:padding="16dp">
                 <TextView style="@style/BodyText" android:text="@string/machine_label" android:textColor="@color/gold" android:gravity="center" android:letterSpacing="0.18" android:fontFamily="sans-serif-medium" android:paddingBottom="16dp" />

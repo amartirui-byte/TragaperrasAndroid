@@ -4,14 +4,14 @@ import com.example.tragaperras.domain.*;
 import io.reactivex.rxjava3.core.Scheduler;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 
-/** Coordina la bienvenida sin conocer XML, Activity ni instrucciones SQL. */
+/** Carga los datos de bienvenida y gestiona el inicio y la continuación de partidas. */
 public final class HomePresenter {
     /** Operaciones que la pantalla ofrece al presentador. */
     public interface View {
         /** Activa o bloquea los botones durante una operación. */ void setLoading(boolean loading);
         /** Dibuja los datos recibidos. */ void showHome(HomeData data);
         /** Abre la pantalla de juego. */ void openGame();
-        /** Informa de un fallo sin mostrar una falsa confirmación. */ void showError(Throwable error);
+        /** Muestra un mensaje cuando falla una operación. */ void showError(Throwable error);
     }
     private final GameRepository repository;
     private final Scheduler ui;

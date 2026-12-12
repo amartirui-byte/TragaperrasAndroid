@@ -1,0 +1,10 @@
+{
+  "name": "tragaperras-reglas-producto3",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Pruebas locales de las reglas de Firestore; no acceden al proyecto real.",
+  "scripts": {"test": "firebase emulators:exec --only firestore --project demo-tragaperras \"node --test test/rules.test.mjs\""},
+  "engines": {"node": ">=22"},
+  "devDependencies": {"@firebase/rules-unit-testing": "6.0.0", "firebase": "13.4.0", "firebase-tools": "15.38.1"}
+}

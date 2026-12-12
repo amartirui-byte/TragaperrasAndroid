@@ -1,0 +1,84 @@
+package com.example.tragaperras.presentation;
+
+import com.example.tragaperras.domain.*;
+import io.reactivex.rxjava3.core.*;
+import io.reactivex.rxjava3.subjects.*;
+import io.reactivex.rxjava3.schedulers.TestScheduler;
+import org.junit.Test;
+import java.util.*;
+import static org.junit.Assert.*;
+
+/** Verifica cambios de cuenta, cancelación de observadores y recuperación tras errores. */
+public final class CommunityPresenterTest {
+    private final FakeRepository repository = new FakeRepository();
+    private final TestScheduler scheduler = new TestScheduler();
+    private final Screen screen = new Screen();
+    private final CommunityPresenter presenter = new CommunityPresenter(repository, scheduler);
+    /** Inicia una cuenta y ejecuta las tareas pendientes del hilo visual. */
+    private void enter() { repository.account.onNext("alice"); presenter.attach(screen); scheduler.triggerActions(); }
+    /** Una respuesta de la cuenta anterior no vuelve a aparecer después del cierre. */
+    @Test public void logoutCancelsOldRequestsAndClearsSession() {
+        enter(); repository.account.onNext(""); scheduler.triggerActions();
+        repository.profile.onSuccess(new CommunityPlayer("alice", "Alicia", 100, 100, 1, 0, ""));
+        repository.rows.onSuccess(Collections.singletonList(new RankingEntry("alice", "Alicia", 100))); scheduler.triggerActions();
+        assertEquals("", screen.uid); assertNull(screen.player); assertEquals(0, screen.rows.size()); assertFalse(screen.busy);
+    }
+    /** El top vacío se presenta sin filas inventadas y sin exigir un perfil previo. */
+    @Test public void emptyProfileAndRankingAllowRegistration() {
+        enter(); repository.profile.onComplete(); repository.rows.onSuccess(Collections.emptyList()); scheduler.triggerActions();
+        assertNull(screen.player); assertTrue(screen.rows.isEmpty()); assertFalse(screen.busy);
+    }
+    /** Un fallo de red libera los controles y permite otra consulta. */
+    @Test public void failedRequestCanBeRetried() {
+        enter(); repository.rows.onError(new CommunityException(CommunityException.Reason.NETWORK)); scheduler.triggerActions();
+        assertNotNull(screen.error); assertFalse(screen.busy);
+        repository.profile = MaybeSubject.create(); repository.rows = SingleSubject.create(); presenter.refresh();
+        assertTrue(screen.busy); repository.profile.onComplete(); repository.rows.onSuccess(Collections.emptyList()); scheduler.triggerActions();
+        assertFalse(screen.busy);
+    }
+    /** Al cerrar la pantalla se retiran tanto el listener del bote como el de la cuenta. */
+    @Test public void detachReleasesObservers() {
+        enter(); assertTrue(repository.pot.hasObservers()); presenter.detach();
+        assertFalse(repository.pot.hasObservers()); assertFalse(repository.account.hasObservers()); assertFalse(repository.rows.hasObservers());
+    }
+    /** Evita peticiones duplicadas mientras sigue pendiente la anterior. */
+    @Test public void repeatedRefreshDoesNotLaunchDuplicateRequests() { enter(); presenter.refresh(); presenter.refresh(); assertEquals(1, repository.rankingCalls); }
+
+    /** Una respuesta inmediata al guardar no cancela la recarga que ella misma inicia. */
+    @Test public void immediateAliasSaveKeepsFollowupRequest() {
+        repository.account.onNext("alice");
+        CommunityPresenter immediate = new CommunityPresenter(repository, io.reactivex.rxjava3.schedulers.Schedulers.trampoline());
+        immediate.attach(screen); repository.profile.onComplete(); repository.rows.onSuccess(Collections.emptyList());
+        repository.profile = MaybeSubject.create(); repository.rows = SingleSubject.create();
+        repository.saved = Single.just(new CommunityPlayer("alice", "Alicia", 100, 100, 1, 0, ""));
+        immediate.saveAlias("Alicia"); assertTrue(repository.rows.hasObservers()); assertTrue(screen.busy);
+        immediate.detach();
+    }
+
+    /** Sustituye la red por respuestas controlables para probar carreras entre eventos. */
+    private static final class FakeRepository implements CommunityRepository {
+        final BehaviorSubject<String> account = BehaviorSubject.createDefault("");
+        final PublishSubject<SharedPot> pot = PublishSubject.create();
+        MaybeSubject<CommunityPlayer> profile = MaybeSubject.create();
+        SingleSubject<List<RankingEntry>> rows = SingleSubject.create();
+        Single<CommunityPlayer> saved = Single.error(new UnsupportedOperationException());
+        int rankingCalls;
+        public boolean configured() { return true; }
+        public String uid() { return account.getValue(); }
+        public io.reactivex.rxjava3.core.Observable<String> accounts() { return account; }
+        public Maybe<CommunityPlayer> player() { return profile; }
+        public Single<CommunityPlayer> saveAlias(String alias) { return saved; }
+        public Single<List<RankingEntry>> ranking() { rankingCalls++; return rows; }
+        public io.reactivex.rxjava3.core.Observable<SharedPot> pot() { return pot; }
+    }
+    /** Guarda el estado que recibiría la Activity para poder comprobarlo. */
+    private static final class Screen implements CommunityPresenter.View {
+        String uid; CommunityPlayer player; List<RankingEntry> rows = Collections.emptyList(); boolean busy; Throwable error;
+        public void session(String uid, boolean configured) { this.uid = uid; player = null; rows = Collections.emptyList(); }
+        public void player(CommunityPlayer value) { player = value; }
+        public void ranking(List<RankingEntry> rows) { this.rows = rows; }
+        public void pot(SharedPot value) { }
+        public void busy(boolean value) { busy = value; }
+        public void showError(Throwable error) { this.error = error; }
+    }
+}

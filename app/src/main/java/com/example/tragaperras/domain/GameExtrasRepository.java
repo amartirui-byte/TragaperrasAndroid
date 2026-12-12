@@ -3,7 +3,7 @@ package com.example.tragaperras.domain;
 import io.reactivex.rxjava3.core.Completable;
 import io.reactivex.rxjava3.core.Single;
 
-/** Contrato de los datos del producto 2, separado de las reglas y de la interfaz. */
+/** Define las consultas y escrituras de los datos adicionales de cada jugada. */
 public interface GameExtrasRepository {
     /** Recupera una jugada concreta para el histórico y las notificaciones. */
     Single<SpinDetails> loadDetails(long spinId);

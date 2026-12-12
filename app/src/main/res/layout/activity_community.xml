@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La vista muestra datos; el presentador consulta Firebase y controla las cargas. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/screen_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/paper">
+    <Toolbar android:id="@+id/toolbar" style="@style/AppToolbar" />
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/screen_padding">
+            <TextView style="@style/BalanceText" android:text="@string/community_title" />
+            <TextView android:id="@+id/community_status" style="@style/BodyText" android:layout_marginTop="16dp" android:accessibilityLiveRegion="polite" />
+            <Button android:id="@+id/community_login" style="@style/SecondaryButton" android:layout_marginTop="16dp" android:text="@string/community_sign_in" android:enabled="false" />
+            <ProgressBar android:id="@+id/community_progress" android:layout_width="40dp" android:layout_height="40dp" android:layout_gravity="center" android:visibility="gone" />
+            <LinearLayout android:id="@+id/community_members" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                <TextView style="@style/BodyText" android:text="@string/community_alias_label" android:labelFor="@id/community_alias" android:layout_marginTop="16dp" />
+                <EditText android:id="@+id/community_alias" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:inputType="textPersonName|textCapWords" android:maxLength="24" android:maxLines="1" android:singleLine="true" android:importantForAutofill="no" />
+                <TextView style="@style/BodyText" android:text="@string/community_alias_hint" android:textSize="13sp" />
+                <Button android:id="@+id/community_save" style="@style/SecondaryButton" android:text="@string/community_save_alias" />
+                <TextView android:id="@+id/community_balance" style="@style/BodyText" android:layout_marginTop="16dp" android:textSize="21sp" android:textColor="@color/ink" />
+                <Button android:id="@+id/community_play" style="@style/PrimaryButton" android:layout_marginTop="16dp" android:text="@string/community_play" android:enabled="false" />
+                <Button android:id="@+id/community_reset" style="@style/SecondaryButton" android:text="@string/community_reset" android:enabled="false" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp" android:layout_marginTop="20dp" android:background="@drawable/bg_card">
+                    <TextView style="@style/BodyText" android:text="@string/community_pot_title" android:textColor="@color/purple_dark" android:textSize="22sp" />
+                    <TextView android:id="@+id/community_pot" style="@style/BodyText" android:layout_marginTop="8dp" android:accessibilityLiveRegion="polite" />
+                    <TextView style="@style/BodyText" android:text="@string/community_rules" android:layout_marginTop="12dp" android:textSize="14sp" />
+                </LinearLayout>
+                <TextView style="@style/BodyText" android:text="@string/community_ranking_title" android:layout_marginTop="24dp" android:textColor="@color/ink" android:textSize="22sp" />
+                <TextView style="@style/BodyText" android:text="@string/community_ranking_explanation" android:textSize="14sp" />
+                <TextView android:id="@+id/community_ranking" style="@style/BodyText" android:layout_marginTop="12dp" android:lineSpacingExtra="12dp" />
+                <Button android:id="@+id/community_refresh" style="@style/SecondaryButton" android:text="@string/community_refresh" android:layout_marginTop="16dp" />
+                <TextView style="@style/BodyText" android:text="@string/community_privacy" android:textSize="13sp" />
+                <Button android:id="@+id/community_logout" style="@style/QuietButton" android:text="@string/community_sign_out" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

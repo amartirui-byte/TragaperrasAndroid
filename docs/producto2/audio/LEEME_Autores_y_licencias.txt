@@ -1,0 +1,33 @@
+MELODÍAS PARA TRAGAPERRAS ANDROID
+
+Recursos externos para seleccionar como música de fondo desde Ajustes.
+Licencia de las tres obras: CC0 1.0.
+
+Amusement Park Stage
+Autor: MintoDog
+Archivo: 01_Amusement_Park_Stage.mp3
+Formato: MP3. Duración aproximada: 1:04.
+Fuente: https://opengameart.org/content/amusement-park-stage
+
+Select Amusement Park
+Autor: MintoDog
+Archivo: 02_Select_Amusement_Park.mp3
+Formato: MP3. Duración aproximada: 0:33.
+Fuente: https://opengameart.org/content/8bit-action-stage-select
+
+Arcade Background Music
+Autor: aqrezes
+Archivo: 03_Arcade_Background_Music.wav
+Formato: WAV. Duración aproximada: 1:24.
+Fuente: https://opengameart.org/content/arcade-background-music
+
+Licencia: https://creativecommons.org/publicdomain/zero/1.0/deed.es
+Texto legal: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+Los archivos conservan el audio original; únicamente se han renombrado.
+CC0 permite copiar, modificar y distribuir estas obras. Se mantienen los
+créditos para identificar a sus autores y las fuentes de descarga.
+
+Para probarlas: copiar un archivo a Descargas del emulador o móvil y elegirlo
+desde Ajustes de Tragaperras. La melodía oficial y los efectos incluidos en
+la aplicación son recursos independientes de estos tres audios externos.

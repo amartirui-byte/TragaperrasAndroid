@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Icono provisional de la app: tres ventanas dentro de una máquina. -->
+<!-- Icono de la aplicación: tres ventanas dentro de una máquina. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
     <path android:pathData="M14,4 L94,4 Q104,4 104,14 L104,94 Q104,104 94,104 L14,104 Q4,104 4,94 L4,14 Q4,4 14,4" android:fillColor="#54358B" />
     <path android:pathData="M18,30 L90,30 L90,73 L18,73 Z" android:fillColor="#F0C56B" />

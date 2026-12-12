@@ -6,13 +6,14 @@ import com.example.tragaperras.domain.GameRepository;
 import com.example.tragaperras.domain.GameExtrasRepository;
 import com.example.tragaperras.audio.AudioController;
 import com.example.tragaperras.device.*;
+import com.example.tragaperras.community.*;
 import com.example.tragaperras.settings.AppSettings;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import io.reactivex.rxjava3.core.Scheduler;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
-/** Mantiene un repositorio compartido durante la vida de la aplicación. */
+/** Crea y comparte el repositorio, los ajustes y los servicios que utilizan las pantallas. */
 public final class SlotApplication extends Application {
     private SqliteGameRepository repository;
     private AppSettings settings;
@@ -23,11 +24,13 @@ public final class SlotApplication extends Application {
     private VictoryNotifications notifications;
     private GameExtrasCoordinator extras;
     private Scheduler deviceIo;
+    private GoogleAccount googleAccount;
+    private FirebaseCommunityRepository community;
 
-    /** Construye las dependencias; todavía no abre ni consulta SQLite. */
+    /** Prepara los componentes compartidos al iniciar la aplicación. */
     @Override public void onCreate() {
         super.onCreate(); repository = new SqliteGameRepository(this);
-        // Dos trabajadores compartidos evitan crear un hilo por captura, calendario o ubicación.
+        // Las tareas del dispositivo comparten dos hilos de trabajo.
         ExecutorService executor = Executors.newFixedThreadPool(2);
         deviceIo = Schedulers.from(executor); settings = new AppSettings(this);
         location = new LocationGateway(this, executor, deviceIo);
@@ -35,11 +38,13 @@ public final class SlotApplication extends Application {
         notifications = new VictoryNotifications(this);
         extras = new GameExtrasCoordinator(repository, location, notifications, settings);
         audio = new AudioController(this);
+        googleAccount = new GoogleAccount(this);
+        community = new FirebaseCommunityRepository(this, googleAccount);
     }
 
-    /** Entrega el contrato de datos para inyectarlo en los presentadores. */
+    /** Devuelve el repositorio que utilizan los presentadores. */
     public GameRepository repository() { return repository; }
-    /** Acceso al contrato de datos adicionales del producto 2. */
+    /** Devuelve el repositorio de duración, ubicación y datos de las victorias. */
     public GameExtrasRepository extrasRepository() { return repository; }
     /** Preferencias de audio, ubicación y notificaciones. */
     public AppSettings settings() { return settings; }
@@ -55,6 +60,12 @@ public final class SlotApplication extends Application {
     public VictoryNotifications notifications() { return notifications; }
     /** Coordinación de datos opcionales de cada giro. */
     public GameExtrasCoordinator extras() { return extras; }
-    /** Planificador de operaciones de documentos y del dispositivo. */
+    /** Devuelve el planificador de las tareas del dispositivo. */
     public Scheduler deviceIo() { return deviceIo; }
+    /** Selector de Google y cierre de la sesión Firebase. */
+    public GoogleAccount googleAccount() { return googleAccount; }
+    /** Datos del perfil, clasificación REST y bote compartido. */
+    public FirebaseCommunityRepository community() { return community; }
+    /** Nueva conexión del juego a la cuenta que esté activa en este momento. */
+    public GameRepository communityGame() { return new CommunityGameRepository(community, repository); }
 }

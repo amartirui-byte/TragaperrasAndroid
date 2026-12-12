@@ -6,3 +6,9 @@ local.properties
 *.iml
 *.jks
 *.keystore
+# Configuración personal de Firebase y herramientas opcionales para probar reglas.
+app/google-services.json
+firebase/node_modules/
+firebase/*debug.log
+firebase/.firebase/
+firebase/.firebaserc

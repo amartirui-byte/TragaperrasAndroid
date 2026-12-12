@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="community_title">Comunidad</string>
+    <string name="community_game_title">Partida de comunidad</string>
+    <string name="community_intro">Accede con Google para jugar con un saldo propio, aparecer en la clasificación y participar en el bote compartido.</string>
+    <string name="community_unconfigured">La comunidad todavía no está configurada en esta instalación. Puedes seguir jugando en el modo local.</string>
+    <string name="community_connected">Sesión de Google iniciada. Elige un alias para la clasificación.</string>
+    <string name="community_sign_in">Iniciar sesión con Google</string>
+    <string name="community_sign_out">Cerrar sesión</string>
+    <string name="community_alias_label">Alias público</string>
+    <string name="community_alias_hint">Entre 3 y 24 caracteres</string>
+    <string name="community_save_alias">Guardar alias</string>
+    <string name="community_profile_needed">Guarda un alias en Comunidad para crear tu perfil con 100 monedas.</string>
+    <string name="community_balance">Saldo online: %1$d monedas\nMejor saldo: %2$d monedas</string>
+    <string name="community_play">Jugar en comunidad</string>
+    <string name="community_reset">Nueva partida de comunidad</string>
+    <string name="community_reset_message">Empezarás con 100 monedas. Se conservarán tu mejor saldo y las jugadas anteriores. El bote común seguirá como está.</string>
+    <string name="community_pot_title">Bote compartido</string>
+    <string name="community_pot_amount">%1$d monedas en el bote</string>
+    <string name="community_live">Confirmado por el servidor</string>
+    <string name="community_cached">Último valor guardado; pendiente de conexión</string>
+    <string name="community_last_winner">Último premio: %1$s ganó %2$d monedas.</string>
+    <string name="community_rules">Cada giro cuesta 10 monedas y aporta 1 de ellas al bote. Una pareja da 10 y un trío da 100. Tres gemas suman además todo el bote, incluida la aportación del giro, y lo dejan a cero. Son monedas virtuales.</string>
+    <string name="community_ranking_title">Los diez mejores</string>
+    <string name="community_ranking_explanation">Se ordena por el mayor saldo alcanzado por cada cuenta. Reiniciar una partida no borra el récord. Los empates conservan el orden del servidor.</string>
+    <string name="community_ranking_row">%1$d. %2$s · %3$d monedas</string>
+    <string name="community_ranking_empty">Todavía no hay perfiles en la clasificación.</string>
+    <string name="community_refresh">Actualizar clasificación y saldo</string>
+    <string name="community_loading">Esperando datos…</string>
+    <string name="community_privacy">Tu alias y estadísticas se comparten con quienes acceden a la comunidad. La ubicación, las capturas y el calendario no se envían a la base de datos del juego. El saldo online es independiente del juego local.</string>
+    <string name="community_error_no_account">No hay una credencial de Google disponible. Añade una cuenta de Google al dispositivo y comprueba que tenga Google Play Services. En el emulador, utiliza una imagen con Google Play.</string>
+    <string name="community_bonus">Bote ganado: %1$d monedas adicionales</string>
+    <string name="community_origin">Partida de comunidad</string>
+    <string name="local_origin">Partida local</string>
+    <string name="community_error_sign_in">No se pudo acceder a la cuenta. Vuelve a Comunidad e inicia sesión con Google. Si persiste, revisa la configuración de Firebase y las huellas SHA de esta instalación.</string>
+    <string name="community_error_cancelled">Se ha cancelado el acceso con Google.</string>
+    <string name="community_error_network">No se pudo confirmar la operación. Revisa la conexión y vuelve a intentarlo. Si había un giro pendiente, se recuperará el mismo resultado sin cobrarlo dos veces.</string>
+    <string name="community_error_permission">Firebase no permite esta operación. Comprueba que se han publicado las reglas incluidas en el proyecto.</string>
+    <string name="community_error_alias">Escribe un alias de 3 a 24 caracteres, sin saltos de línea ni caracteres de control.</string>
+    <string name="community_error_limit">Se ha alcanzado el límite de monedas o sesiones admitido por esta versión.</string>
+    <string name="community_error_pending">Hay una operación pendiente. Abre la partida de comunidad con conexión para recuperarla antes de continuar.</string>
+    <string name="community_error_data">No se pudieron leer los datos de la comunidad. Vuelve a intentarlo; si continúa, revisa la configuración del proyecto.</string>
+</resources>

@@ -4,7 +4,7 @@ import org.junit.Test;
 import java.util.Random;
 import static org.junit.Assert.*;
 
-/** Comprueba combinaciones y límites sin un teléfono, un emulador ni SQLite. */
+/** Comprueba las reglas, las combinaciones y los límites del saldo con JUnit. */
 public final class GameRulesTest {
     private final GameRules rules = new GameRules();
 
